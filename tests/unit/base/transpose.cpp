@@ -45,7 +45,7 @@ struct expression_test_matrix : public expression_traits_defaults
         shape<2> scale{ self.mark, 1 };
         if constexpr (Transposed)
             std::swap(scale[0], scale[1]);
-        vec<T, N> result;
+        vec<T, N> result(czeros);
         for (size_t i = 0; i < N; ++i)
         {
             result[i] = index[0] * scale[0] + index[1] * scale[1];

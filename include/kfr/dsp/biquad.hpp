@@ -519,7 +519,7 @@ KFR_INTRINSIC void begin_pass(const expression_iir<filters, T, E1, Stateless>& s
 {
     size_t size           = stop.front();
     self.state->block_end = size;
-    vec<T, filters - 1> in;
+    vec<T, filters - 1> in(czeros);
     for (index_t i = 0; i < filters - 1; i++)
     {
         in[i] = i < size ? get_elements(self.first(), shape<1>{ i }, axis_params_v<0, 1>).front() : 0;
