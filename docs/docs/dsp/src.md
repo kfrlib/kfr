@@ -8,12 +8,10 @@ For a continuous signal, reuse the same [[`samplerate_converter`:nosig]] instanc
 
 The converter has a linear-phase FIR delay. The normal, non-compensated workflow retains this delay and is the simplest way to process a stream. [Delay compensation](#delay-compensation) is an optional second workflow for finite signals or buffered streams that need their output aligned with the original timeline.
 
-The [[`samplerate_converter`:nosig]] class supports both `push` and `pull` data flow:
+The [[`samplerate_converter`:nosig]] class supports both push and pull data flow through distinct methods:
 
-- **`push`**: You supply a fixed amount of input and receive however much output is available.
-  Example: processing audio from a microphone, which delivers data in fixed-size chunks.
-- **`pull`**: You request a fixed amount of output, and the converter determines how much input it needs to produce it.
-  Example: streaming audio to a sound device, which needs a specific number of output samples to fill its buffer.
+- **Push — `process_push(output, input)`**: Supply a fixed amount of input and receive however much output is available. The method consumes all of `input`. This suits audio from a microphone, which delivers fixed-size chunks.
+- **Pull — `process(output, input)`**: Request a fixed amount of output. The converter consumes only the input needed for that output and returns the consumed count. This suits streaming audio to a sound device that needs a specific number of output samples.
 
 Consider resampling 44.1 kHz to 96 kHz with a 512-sample output buffer (`pull`). The exact input size would be 235.2 samples, which isn't an integer — the required input size varies slightly from call to call as the fractional remainder accumulates. The [[`samplerate_converter`:nosig]] class handles this by tracking its internal position, so buffers of varying size can be processed back-to-back without losing sync.
 
@@ -22,7 +20,9 @@ To find the required input size for the next call to [[`samplerate_converter<T>:
 - `output`: the output buffer, sized to the desired number of samples (512 in this example).
 - `input`: the next contiguous input samples. For a pull workflow, supply exactly the value returned by [[`samplerate_converter<T>::input_size_for_output`:nosig:noscope]]. [[`samplerate_converter<T>::process`:nosig:noscope]] consumes that count and returns it; advance the source position by the returned count before the next call.
 
-For the `push` method, call [[`samplerate_converter<T>::output_size_for_input`:nosig:noscope]] with the number of new input samples to find out how much output space to allocate. The sizing functions use the converter's current state; call them immediately before the matching `process` or `skip` operation, rather than calculating sizes from a nominal rate ratio.
+For `process_push(output, input)`, size `output` exactly to `output_size_for_input(input.size())` using [[`samplerate_converter<T>::output_size_for_input`:nosig:noscope]]. If the required output size is zero, `process_push` still consumes all input. In contrast, sizing output this way does not make `process` a push operation; `process` remains pull-based and may leave input unconsumed.
+
+The sizing functions account for the converter's current state, including previous push, pull, and zero-output push calls. Query them immediately before the matching `process`, `process_push`, or `skip` operation rather than calculating sizes from a nominal rate ratio. In particular, after some pull calls, `output_size_for_input(0)` can be nonzero because output is pending even with no new input.
 
 ### Example (pull)
 
@@ -51,6 +51,8 @@ void process_chunk(univector_ref<double> output)|||const auto process_chunk = [&
 
 ### Example (push)
 
+Size the output from the available input and use `process_push` to consume the entire input chunk.
+
 ```c++
 // Initialization
 |||TEST_CASE("dsp/src.md/push example")
@@ -62,7 +64,7 @@ auto src = samplerate_converter<double>(resample_quality::high, output_sr, input
 void process_chunk(univector_ref<const double> input)|||const auto process_chunk = [&](univector_ref<const double> input)
 {
     univector<double> output(src.output_size_for_input(input.size()));
-    src.process(output, input);
+    src.process_push(output, input);
     // `output` now contains the resampled input
 }||| };
 |||univector<double> input(256, 1.0);
@@ -77,11 +79,11 @@ For large audio files or real-time streams, process sequential chunks instead of
 
 ### Non-compensated workflow
 
-This is the default and simplest workflow. Call [[`samplerate_converter<T>::process`:nosig:noscope]] for every input chunk and write every output sample it produces. The initial output includes the FIR's normal startup delay, just as it would in a real-time signal path. No input samples are discarded and no special first-chunk logic is needed.
+This is the default and simplest workflow. In a pull workflow, call [[`samplerate_converter<T>::process`:nosig:noscope]] for each output chunk, write the output, and retain any input beyond its returned consumed count. In a push workflow, size the output with `output_size_for_input` and call `process_push` to consume the entire input chunk. The initial output includes the FIR's normal startup delay, just as it would in a real-time signal path; no special first-chunk logic is needed.
 
 For a finite signal, retaining the startup delay makes the result slightly longer: it contains the leading delayed samples in addition to the resampled signal. This is usually desirable for real-time playback, monitoring, or any pipeline in which latency is represented explicitly rather than removed.
 
-The following pull-based loop requests 16,384 output frames at a time. The converter determines how many input frames are needed for each request. The final, shorter read uses `output_size_for_input` to determine its exact output length.
+The following loop requests 16,384 output frames at a time. It assumes `read_next_input` fills the requested buffer unless the source reaches end of input. For a full read, it pulls the requested output; for a short final read, it sizes the output with `output_size_for_input` and pushes all remaining input. A zero-length final read can still produce pending output.
 
 ```c++
 |||TEST_CASE("dsp/src.md/non-compensated chunks")
@@ -109,23 +111,22 @@ for (;;) {
     const size_t requested_input = src.input_size_for_output(output_chunk_size);
     univector<fbase> input(requested_input);
     const size_t frames_read = read_next_input(input);
-    if (frames_read == 0)
+    if (frames_read == requested_input) {
+        src.process(output, input);
+        write_output(output);
+    } else {
+        const size_t frames_to_write = src.output_size_for_input(frames_read);
+        src.process_push(output.truncate(frames_to_write).ref(), input.truncate(frames_read));
+        write_output(output.truncate(frames_to_write));
         break;
-
-    const size_t frames_to_write = frames_read == requested_input
-        ? output_chunk_size
-        : src.output_size_for_input(frames_read);
-    src.process(output.truncate(frames_to_write).ref(), input.truncate(frames_read));
-    write_output(output.truncate(frames_to_write));
-
-    if (frames_read < requested_input)
-        break;
+    }
 }
-|||CHECK(written > 0);
+|||auto reference = samplerate_converter<fbase>(resample_quality::high, output_sr, input_sr);
+|||CHECK(written == static_cast<size_t>(reference.output_size_for_input(source.size())));
 |||}
 ```
 
-The same rule applies to multichannel file I/O: request the input frame count from one converter, read and deinterleave that many frames, then call `process` once for each channel with the corresponding channel range. Each channel's converter has the same positions, so all channels use the same input and output frame counts.
+The same rule applies to multichannel file I/O: request the input frame count from one converter, read and deinterleave that many frames, then call `process` or `process_push` once for each channel with the corresponding channel range. Each channel's converter has the same positions, so all channels use the same input and output frame counts.
 
 ### Delay compensation
 
@@ -145,7 +146,7 @@ auto src = samplerate_converter<fbase>(resample_quality::high, output_sr, input_
 const size_t delay = src.get_delay();              // Output samples to discard
 const size_t input_for_delay = src.input_size_for_output(delay);
 
-univector<fbase> input(input_for_delay + src.input_size_for_output(output_size));
+univector<fbase> input(src.input_size_for_output(delay + output_size));
 input = scalar(fbase(1)); // Must include the future samples needed after the delay
 univector<fbase> output(output_size);
 
@@ -158,7 +159,7 @@ src.process(output, input.slice(consumed_input));
 
 Calling `process(output, input)` after `skip(delay, input)` is incorrect. It supplies samples already consumed by `skip`, while the converter's state has advanced beyond them. The first output block is then corrupted and may cause a click or discontinuity at a later chunk boundary. Pass `input.slice(consumed_input)` directly to `process`; do not assign the slice to an owning container or a value-like view whose assignment may copy data instead of selecting the range.
 
-The following chunked pull loop adds compensation to the non-compensated workflow. It reads enough input for the first output chunk **and** the delayed output positions that will be discarded. Later chunks use the ordinary workflow.
+The following chunked loop adds compensation to the non-compensated workflow. It reads enough input for the first output chunk **and** the delayed output positions that will be discarded. Full reads use `process`; a short final read uses `process_push`.
 
 ```c++
 |||TEST_CASE("dsp/src.md/compensated chunks")
@@ -190,32 +191,27 @@ for (;;) {
         output_chunk_size + (first_chunk ? delay : 0));
     univector<fbase> input(requested_input);
     const size_t frames_read = read_next_input(input);
-    if (frames_read == 0)
-        break;
-
+    size_t consumed = 0;
     if (first_chunk) {
-        if (frames_read <= input_delay)
-            break; // No aligned output sample can be produced.
-        const size_t consumed = src.skip(delay, input.truncate(frames_read));
-        const size_t available_input = frames_read - consumed;
-        const size_t frames_to_write = frames_read == requested_input
-            ? output_chunk_size
-            : src.output_size_for_input(available_input);
-        src.process(output.truncate(frames_to_write).ref(), input.slice(consumed));
-        write_output(output.truncate(frames_to_write));
-    } else {
-        const size_t frames_to_write = frames_read == requested_input
-            ? output_chunk_size
-            : src.output_size_for_input(frames_read);
-        src.process(output.truncate(frames_to_write).ref(), input.truncate(frames_read));
-        write_output(output.truncate(frames_to_write));
+        if (frames_read < input_delay)
+            break; // Not enough input to skip the full delay.
+        consumed = src.skip(delay, input.truncate(frames_read));
     }
 
-    if (frames_read < requested_input)
+    const size_t available_input = frames_read - consumed;
+    if (frames_read == requested_input) {
+        src.process(output, input.slice(consumed, available_input));
+        write_output(output);
+    } else {
+        const size_t frames_to_write = src.output_size_for_input(available_input);
+        src.process_push(output.truncate(frames_to_write).ref(), input.slice(consumed, available_input));
+        write_output(output.truncate(frames_to_write));
         break;
+    }
     first_chunk = false;
 }
-|||CHECK(written > 0);
+|||auto reference = samplerate_converter<fbase>(resample_quality::high, output_sr, input_sr);
+|||CHECK(written == static_cast<size_t>(reference.output_size_for_input(source.size())) - delay);
 |||CHECK(!first_chunk);
 |||}
 ```
@@ -230,7 +226,7 @@ Verify that startup delay is handled exactly once. After `skip`, advance the inp
 
 ### The output slowly drifts, has missing samples, or has duplicate samples
 
-Do not derive every chunk size from `input_rate / output_rate`. Fractional positions accumulate across calls. Query `input_size_for_output` or `output_size_for_input` from the same converter immediately before each operation, then advance the external source by the count returned from `process`.
+Do not derive every chunk size from `input_rate / output_rate`. Fractional positions accumulate across calls. Query the appropriate size from the same converter immediately before each operation. Advance the external source by the count returned from `process`; `process_push` consumes the entire supplied input.
 
 ### Each block sounds like a separate signal
 
@@ -238,7 +234,7 @@ Create one converter per channel and keep each converter alive for the entire st
 
 ### The final block is too long or contains an unexpected transient
 
-At end of input, calculate the final output size from the available, unconsumed input with `output_size_for_input`. The polyphase converter has no end-of-stream flush operation; it cannot synthesize future input samples needed to complete the FIR tail. Decide explicitly whether to stop at the last fully supported output sample or to pad the source signal before conversion.
+At end of input, calculate the final output size from the available, unconsumed input with `output_size_for_input`, even if that input is empty: output may be pending after a pull call. Use `process_push` to consume the entire supplied input; `process` can leave a suffix even with this output size. Producing pending output is not an end-of-stream flush: the polyphase converter cannot synthesize future input samples needed to complete the FIR tail. Decide explicitly whether to stop at the last fully supported output sample or to pad the source signal before conversion.
 
 ## Complete Working Example
 

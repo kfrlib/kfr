@@ -1599,6 +1599,42 @@ KFR_API_SPEC size_t kfr_src_process_f64(KFR_SRC_F64* converter, kfr_f64* output,
                                         const kfr_f64* input, size_t input_size);
 
 /**
+ * @brief Resamples and consumes all input samples (push mode).
+ *
+ * output_size must equal kfr_src_output_size_for_input_f32(converter, input_size).
+ * Push and pull calls may be mixed. NULL input or output is allowed only when
+ * its corresponding size is zero. A successful call with zero input also returns
+ * zero; use kfr_last_error() to distinguish it from an error.
+ *
+ * @param converter Single-precision converter.
+ * @param output Destination buffer for output_size samples.
+ * @param output_size Exact output size for the current state and input_size.
+ * @param input Source samples.
+ * @param input_size Number of input samples to consume.
+ * @return input_size on success, or 0 on error. See kfr_last_error().
+ */
+KFR_API_SPEC size_t kfr_src_process_push_f32(KFR_SRC_F32* converter, kfr_f32* output, size_t output_size,
+                                             const kfr_f32* input, size_t input_size);
+
+/**
+ * @brief Resamples and consumes all input samples (push mode).
+ *
+ * output_size must equal kfr_src_output_size_for_input_f64(converter, input_size).
+ * Push and pull calls may be mixed. NULL input or output is allowed only when
+ * its corresponding size is zero. A successful call with zero input also returns
+ * zero; use kfr_last_error() to distinguish it from an error.
+ *
+ * @param converter Double-precision converter.
+ * @param output Destination buffer for output_size samples.
+ * @param output_size Exact output size for the current state and input_size.
+ * @param input Source samples.
+ * @param input_size Number of input samples to consume.
+ * @return input_size on success, or 0 on error. See kfr_last_error().
+ */
+KFR_API_SPEC size_t kfr_src_process_push_f64(KFR_SRC_F64* converter, kfr_f64* output, size_t output_size,
+                                             const kfr_f64* input, size_t input_size);
+
+/**
  * @brief Advances the converter by output_size output samples without producing output.
  *
  * Use this to discard the leading samples of a stream.

@@ -39,7 +39,7 @@ KFR_MULTI_PROTO(namespace impl {
                   fbase scale, fbase cutoff);
         void init(int taps, itype interpolation_factor, itype decimation_factor, fbase scale, fbase cutoff,
                   fbase sidelobe_attenuation, fbase transition_width);
-        size_t process_impl(univector_ref<T> output, univector_ref<const T> input);
+        size_t process_impl(univector_ref<T> output, univector_ref<const T> input, itype required_input_size);
     };
 } // namespace impl
 )
@@ -155,9 +155,10 @@ KFR_NOINLINE static T safe_dotproduct(univector_ref<const T> a, univector_ref<co
 }
 
 template <typename T>
-size_t samplerate_converter<T>::process_impl(univector_ref<T> output, univector_ref<const T> input)
+size_t samplerate_converter<T>::process_impl(univector_ref<T> output, univector_ref<const T> input_buffer,
+                                             itype required_input_size)
 {
-    const itype required_input_size = this->input_size_for_output(output.size());
+    const univector_ref<const T> input = input_buffer.truncate(size_t(required_input_size));
 
     // printf("Interpolation factor: %lld, Decimation factor: %lld\n", this->interpolation_factor,
     //    this->decimation_factor);
@@ -252,8 +253,16 @@ samplerate_converter<T>::samplerate_converter(int taps, itype interpolation_fact
 template <typename T>
 size_t samplerate_converter<T>::process_impl(univector_ref<T> output, univector_ref<const T> input)
 {
-    KFR_MULTI_GATE(
-        return reinterpret_cast<ns::impl::samplerate_converter<T>*>(this)->process_impl(output, input));
+    const itype required_input_size = input_size_for_output(output.size());
+    KFR_MULTI_GATE(return reinterpret_cast<ns::impl::samplerate_converter<T>*>(this)->process_impl(
+        output, input, required_input_size));
+}
+
+template <typename T>
+size_t samplerate_converter<T>::process_push_impl(univector_ref<T> output, univector_ref<const T> input)
+{
+    KFR_MULTI_GATE(return reinterpret_cast<ns::impl::samplerate_converter<T>*>(this)->process_impl(
+        output, input, static_cast<itype>(input.size())));
 }
 
 template struct samplerate_converter<float>;

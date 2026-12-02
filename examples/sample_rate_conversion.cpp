@@ -31,11 +31,9 @@ int main()
         // Create a high-quality resampler from input_sr to output_sr
         auto r = resampler<fbase>(resample_quality::high, output_sr, input_sr);
 
-        // Create a buffer for the resampled signal, taking the resampler delay into account
-        univector<fbase> resampled(len * output_sr / input_sr + r.get_delay());
-
-        // Perform the resampling process
-        r.process(resampled, swept_sine);
+        // Allocate the output produced by consuming the entire input
+        univector<fbase> resampled(r.output_size_for_input(swept_sine.size()));
+        r.process_push(resampled, swept_sine);
 
         auto written = encode_audio_file(
             "audio_high_quality.wav",
@@ -59,11 +57,9 @@ int main()
         // Create a normal-quality resampler from input_sr to output_sr
         auto r = resampler<fbase>(resample_quality::normal, output_sr, input_sr);
 
-        // Create a buffer for the resampled signal, taking the resampler delay into account
-        univector<fbase> resampled(len * output_sr / input_sr + r.get_delay());
-
-        // Perform the resampling process
-        r.process(resampled, swept_sine);
+        // Allocate the output produced by consuming the entire input
+        univector<fbase> resampled(r.output_size_for_input(swept_sine.size()));
+        r.process_push(resampled, swept_sine);
 
         // Write the resampled signal to a WAV file
         auto written = encode_audio_file(
@@ -88,11 +84,9 @@ int main()
         // Create a low-quality resampler from input_sr to output_sr
         auto r = resampler<fbase>(resample_quality::low, output_sr, input_sr);
 
-        // Create a buffer for the resampled signal, taking the resampler delay into account
-        univector<fbase> resampled(len * output_sr / input_sr + r.get_delay());
-
-        // Perform the resampling process
-        r.process(resampled, swept_sine);
+        // Allocate the output produced by consuming the entire input
+        univector<fbase> resampled(r.output_size_for_input(swept_sine.size()));
+        r.process_push(resampled, swept_sine);
 
         // Write the resampled signal to a WAV file
         auto written = encode_audio_file(
@@ -117,11 +111,9 @@ int main()
         // Create a draft-quality resampler from input_sr to output_sr
         auto r = resampler<fbase>(resample_quality::draft, output_sr, input_sr);
 
-        // Create a buffer for the resampled signal, taking the resampler delay into account
-        univector<fbase> resampled(len * output_sr / input_sr + r.get_delay());
-
-        // Perform the resampling process
-        r.process(resampled, swept_sine);
+        // Allocate the output produced by consuming the entire input
+        univector<fbase> resampled(r.output_size_for_input(swept_sine.size()));
+        r.process_push(resampled, swept_sine);
 
         // Write the resampled signal to a WAV file
         auto written = encode_audio_file(

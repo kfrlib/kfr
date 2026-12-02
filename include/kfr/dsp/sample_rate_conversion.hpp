@@ -22,6 +22,8 @@
  */
 #pragma once
 
+#include <cassert>
+
 #include "../base/memory.hpp"
 #include "../base/reduce.hpp"
 #include "../base/univector.hpp"
@@ -271,16 +273,15 @@ public:
     /**
      * @brief Calculates the output size produced for a given input size (push method).
      *
-     * Accounts for the current input/output positions, so the returned value is
-     * the exact number of output samples that `process` will write when given
-     * `input_size` new input samples.
+     * Accounts for both current positions, including after calls to `process` or
+     * `skip`. Use the returned size for the output buffer passed to `process_push`.
      * @param input_size Size of the input buffer.
      * @return Required output buffer size.
      */
     KFR_MEM_INTRINSIC itype output_size_for_input(itype input_size) const
     {
-        return input_position_to_output(input_position + input_size - 1) -
-               input_position_to_output(input_position - 1);
+        return std::max<itype>(0, input_position_to_output(input_position + input_size - 1) -
+                                      input_position_to_output(-1) - output_position);
     }
 
     /**
@@ -294,8 +295,10 @@ public:
      */
     KFR_MEM_INTRINSIC itype input_size_for_output(itype output_size) const
     {
-        return output_position_to_input(output_position + output_size - 1) -
-               output_position_to_input(output_position - 1);
+        if (output_size == 0)
+            return 0;
+        return std::max<itype>(0, output_position_to_input(output_position + output_size - 1) -
+                                      output_position_to_input(-1) - input_position);
     }
 
     /**
@@ -313,15 +316,16 @@ public:
     size_t skip(size_t output_size, univector_ref<const T> input)
     {
         const itype required_input_size = input_size_for_output(output_size);
+        const univector_ref<const T> consumed = input.truncate(size_t(required_input_size));
 
         if (required_input_size >= depth)
         {
-            delay.slice(0, delay.size()) = padded(input.slice(size_t(required_input_size - depth)));
+            delay.slice(0, delay.size()) = padded(consumed.slice(size_t(required_input_size - depth)));
         }
         else
         {
             delay.truncate(size_t(depth - required_input_size)) = delay.slice(size_t(required_input_size));
-            delay.slice(size_t(depth - required_input_size))    = padded(input);
+            delay.slice(size_t(depth - required_input_size))    = padded(consumed);
         }
 
         input_position += required_input_size;
@@ -331,13 +335,12 @@ public:
     }
 
     /**
-     * @brief Processes input data to produce resampled output (pull or push method).
+     * @brief Processes input data to produce the requested output (pull method).
      *
-     * Reads samples from `input`, advances the internal input/output positions,
-     * and writes the resampled result to `output`. The number of input samples
-     * consumed is given by `input_size_for_output(output.size())`; the number of
-     * output samples produced equals `output.size()`. The delay line is updated
-     * so that consecutive calls operate on a contiguous stream.
+     * Consumes `input_size_for_output(output.size())` input samples and produces
+     * `output.size()` output samples. Supply at least the required input count and
+     * advance the input stream by the returned count. Consecutive calls, including
+     * calls to `process_push`, operate on a contiguous stream.
      * @tparam Tag Type tag for the univector output.
      * @param output Output buffer to write resampled data.
      * @param input Input buffer to read samples from.
@@ -347,6 +350,24 @@ public:
     size_t process(univector<T, Tag>& output, univector_ref<const T> input)
     {
         return process_impl(output.slice(), input);
+    }
+
+    /**
+     * @brief Processes all supplied input samples (push method).
+     *
+     * The output buffer must have exactly `output_size_for_input(input.size())`
+     * elements. The entire input is consumed, including when no output is produced.
+     * Push and pull calls may be mixed on the same contiguous stream.
+     * @tparam Tag Type tag for the univector output.
+     * @param output Output buffer to write resampled data.
+     * @param input Input buffer to consume.
+     * @return Number of input samples consumed, equal to `input.size()`.
+     */
+    template <univector_tag Tag>
+    size_t process_push(univector<T, Tag>& output, univector_ref<const T> input)
+    {
+        assert(static_cast<itype>(output.size()) == output_size_for_input(input.size()));
+        return process_push_impl(output.slice(), input);
     }
 
     /**
@@ -388,6 +409,7 @@ protected:
      * @return Number of input samples processed.
      */
     size_t process_impl(univector_ref<T> output, univector_ref<const T> input);
+    size_t process_push_impl(univector_ref<T> output, univector_ref<const T> input);
 };
 
 inline namespace KFR_ARCH_NAME

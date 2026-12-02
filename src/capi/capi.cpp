@@ -24,6 +24,8 @@
 #define KFR_NO_C_COMPLEX_TYPES 1
 
 #include <kfr/capi.h>
+
+#include <limits>
 #include <kfr/dft.hpp>
 #include <kfr/dsp.hpp>
 #include <kfr/multiarch.h>
@@ -601,6 +603,42 @@ static size_t samplerate_process(samplerate_converter<T>* converter, T* output, 
         {
             auto out = make_univector(output, output_size);
             return converter->process(out, make_univector(input, input_size));
+        },
+        size_t(0));
+}
+
+template <typename T>
+static size_t samplerate_process_push(samplerate_converter<T>* converter, T* output, size_t output_size,
+                                      const T* input, size_t input_size)
+{
+    if (!check_samplerate_handle(converter))
+        return 0;
+    if (input_size > static_cast<size_t>(std::numeric_limits<i64>::max()) ||
+        output_size > static_cast<size_t>(std::numeric_limits<i64>::max()))
+    {
+        set_error("kfr_samplerate_converter: buffer size exceeds supported range");
+        return 0;
+    }
+    if (input == nullptr && input_size > 0)
+    {
+        set_error("kfr_samplerate_converter: input must not be NULL");
+        return 0;
+    }
+    if (output == nullptr && output_size > 0)
+    {
+        set_error("kfr_samplerate_converter: output must not be NULL");
+        return 0;
+    }
+    if (static_cast<i64>(output_size) != converter->output_size_for_input(static_cast<i64>(input_size)))
+    {
+        set_error("kfr_samplerate_converter: output_size does not match output_size_for_input");
+        return 0;
+    }
+    return try_fn(
+        [&]()
+        {
+            auto out = make_univector(output, output_size);
+            return converter->process_push(out, make_univector(input, input_size));
         },
         size_t(0));
 }
@@ -1460,6 +1498,19 @@ KFR_API_SPEC size_t kfr_src_process_f64(KFR_SRC_F64* converter, kfr_f64* output,
 {
     return samplerate_process(reinterpret_cast<samplerate_converter<double>*>(converter), output, output_size,
                               input, input_size);
+}
+
+KFR_API_SPEC size_t kfr_src_process_push_f32(KFR_SRC_F32* converter, kfr_f32* output, size_t output_size,
+                                             const kfr_f32* input, size_t input_size)
+{
+    return samplerate_process_push(reinterpret_cast<samplerate_converter<float>*>(converter), output,
+                                   output_size, input, input_size);
+}
+KFR_API_SPEC size_t kfr_src_process_push_f64(KFR_SRC_F64* converter, kfr_f64* output, size_t output_size,
+                                             const kfr_f64* input, size_t input_size)
+{
+    return samplerate_process_push(reinterpret_cast<samplerate_converter<double>*>(converter), output,
+                                   output_size, input, input_size);
 }
 
 KFR_API_SPEC size_t kfr_src_skip_f32(KFR_SRC_F32* converter, size_t output_size, const kfr_f32* input,
