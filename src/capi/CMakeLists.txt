@@ -28,6 +28,13 @@ endif ()
 add_library(kfr_capi SHARED capi.cpp)
 target_link_libraries(kfr_capi PRIVATE kfr_dft kfr_dsp kfr_audio)
 
+if (KFR_ENABLE_MULTIARCH)
+    list(GET KFR_ARCHS 0 KFR_CAPI_ARCH)
+else ()
+    set(KFR_CAPI_ARCH ${KFR_ARCH})
+endif ()
+target_set_arch(kfr_capi PRIVATE ${KFR_CAPI_ARCH})
+
 target_compile_definitions(kfr_capi PRIVATE KFR_BUILDING_DLL=1)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")

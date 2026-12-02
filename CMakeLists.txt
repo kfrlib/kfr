@@ -254,6 +254,12 @@ if (KFR_ENABLE_CAPI_BUILD AND NOT KFR_ENABLE_DFT)
             "KFR_ENABLE_CAPI_BUILD requires KFR_ENABLE_DFT to be enabled")
 endif ()
 
+if (KFR_ENABLE_CAPI_BUILD AND NOT WIN32 AND NOT CMAKE_POSITION_INDEPENDENT_CODE)
+    message(
+        FATAL_ERROR
+            "KFR_ENABLE_CAPI_BUILD requires CMAKE_POSITION_INDEPENDENT_CODE=ON on non-Windows platforms")
+endif ()
+
 if (NOT KFR_ARCH)
     set(KFR_ARCH target)
 endif ()
