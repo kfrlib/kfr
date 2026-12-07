@@ -321,8 +321,32 @@ Set KFR options before `add_subdirectory`; cache entries created afterward may
 be too late because KFR has already configured its targets. Usually KFR tests
 are disabled in a parent build. If you enable them, examples are enabled by
 default; set `-DENABLE_EXAMPLES=OFF` when they are not wanted.
- 
- 
+
+These standalone examples use only KFR core headers and the C++ standard
+library. Each prints its results and exits nonzero if a check fails:
+
+| Build target | What it shows |
+| --- | --- |
+| [`tone_expression_mixing`](https://github.com/kfrlib/kfr/blob/main/examples/tone_expression_mixing.cpp) | Mix two lazy tone expressions into one output buffer and compare with a scalar reference. |
+| [`buffer_slices_and_level_statistics`](https://github.com/kfrlib/kfr/blob/main/examples/buffer_slices_and_level_statistics.cpp) | Compare a borrowed slice with an owning copy, then measure mean, RMS, and peak. |
+| [`tensor_layout_and_transposition`](https://github.com/kfrlib/kfr/blob/main/examples/tensor_layout_and_transposition.cpp) | Reshape a 3D grid, transpose its axes as a view, and copy it to contiguous storage. |
+| [`pcm_gain_and_peak`](https://github.com/kfrlib/kfr/blob/main/examples/pcm_gain_and_peak.cpp) | Apply gain with PCM16 saturation, handle a partial SIMD block, and check peak magnitude against a scalar reference. |
+
+The signal generation and stateful DSP examples also synthesize their own input;
+no audio files, plotting tools, or FFT library are required.
+
+| Build target | What it shows |
+| --- | --- |
+| [`oscillator_phase_continuity`](https://github.com/kfrlib/kfr/blob/main/examples/oscillator_phase_continuity.cpp) | Carry oscillator phase across uneven blocks with changing frequencies. |
+| [`goertzel_tone_detection`](https://github.com/kfrlib/kfr/blob/main/examples/goertzel_tone_detection.cpp) | Measure the target bin for a matching tone and an off-target control. |
+| [`audio_delay_and_dc_removal`](https://github.com/kfrlib/kfr/blob/main/examples/audio_delay_and_dc_removal.cpp) | Verify an exact sample delay and measure DC after filter startup. |
+| [`blockwise_filter_state`](https://github.com/kfrlib/kfr/blob/main/examples/blockwise_filter_state.cpp) | Initialize FIR and IIR state before processing blocks, then compare impulse responses and tone gains. |
+| [`audio_mixdown_and_soft_clipping`](https://github.com/kfrlib/kfr/blob/main/examples/audio_mixdown_and_soft_clipping.cpp) | Compare stereo summing, averaging, phase cancellation, and soft clipping. |
+| [`loudness_and_weighting`](https://github.com/kfrlib/kfr/blob/main/examples/loudness_and_weighting.cpp) | Compare peak dBFS and integrated LUFS, then calculate A-weighting gains separately. |
+
+Build the targets by name, or run their `example_`-prefixed tests through CTest.
+The streaming examples initialize persistent state and buffers before processing blocks.
+
 The `spectrogram` tool is available when audio and DFT support are enabled:
 
 ```sh

@@ -44,5 +44,12 @@ list_sources("KFR_IO_SRC", "src/io", ['*.cpp'])
 list_sources("KFR_AUDIO_SRC", "src/audio", ['*.cpp'])
 list_sources("KFR_UNITTEST_SRC", "tests/unit", ['*.cpp'])
 
+examples_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'examples')
+excluded_examples = {'biquads', 'ccv', 'dft', 'fir', 'iir', 'window', 'sample_rate_conversion'}
+examples = sorted(os.path.splitext(os.path.basename(path))[0]
+                  for path in glob.glob(os.path.join(examples_path, '*.cpp'))
+                  if os.path.isfile(path) and os.path.splitext(os.path.basename(path))[0] not in excluded_examples)
+cmake += "\nset(\n    KFR_EXAMPLES\n    " + "\n    ".join(examples) + "\n)\n"
+
 with open(os.path.join(os.path.dirname(os.path.realpath(__file__)), 'sources.cmake'), "w") as f:
     f.write(cmake)

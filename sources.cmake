@@ -429,3 +429,16 @@ set(
 )
 
     
+set(
+    KFR_EXAMPLES
+    audio_delay_and_dc_removal
+    audio_mixdown_and_soft_clipping
+    blockwise_filter_state
+    buffer_slices_and_level_statistics
+    goertzel_tone_detection
+    loudness_and_weighting
+    oscillator_phase_continuity
+    pcm_gain_and_peak
+    tensor_layout_and_transposition
+    tone_expression_mixing
+)

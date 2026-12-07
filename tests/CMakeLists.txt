@@ -310,6 +310,12 @@ if (NOT KFR_SKIP_TESTS)
     add_test(NAME audio_test COMMAND ${EMULATOR}
                                      ${PROJECT_BINARY_DIR}/bin/audio_test ${CATCH_FLAGS})
 
+    foreach (example IN LISTS KFR_EXAMPLES)
+        if (TARGET ${example})
+            add_test(NAME example_${example} COMMAND ${EMULATOR} $<TARGET_FILE:${example}>)
+        endif ()
+    endforeach ()
+
     foreach (SNIPPET_TARGET ${KFR_SNIPPET_TESTS})
         add_test(NAME ${SNIPPET_TARGET}
                  COMMAND ${EMULATOR} $<TARGET_FILE:${SNIPPET_TARGET}> ${CATCH_FLAGS})
