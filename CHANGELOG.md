@@ -5,10 +5,26 @@
 #### Added
 
 * Scalar overload of `copysign`
-* Opt-in LibBF-backed math accuracy tests with JSON reporting, replacing generated reference fixtures.
+* `phasor_step` and `dcremove_params`
+* Reset support for IIR and FIR filter states
+* Sample rate converter `process_push` with explicit push semantics, including C API support
+* Spectrogram tool and native SVG plotting support
+* Opt-in LibBF-backed math accuracy tests with JSON reporting, replacing generated reference fixtures
+
+#### Changed
+
+* [Breaking change] Native SVG plotting replaces Python-based plotting and the `dspplot` package
+* EBU R128 loudness measurement uses a histogram to avoid allocations
+* Additional examples and documentation example tests
 
 #### Fixed
 
+* DCT scratch buffer overlap and imaginary output in complex convolution and correlation
+* Crash when appending interleaved audio to planar `audio_data`
+* Sample rate converter buffer size calculations and delay handling after mixed push, pull, and skip operations
+* Zero-width `random_range` and tensor shape calculations for negative steps
+* `polar` and interpolation functions; ARM `trunc` and `exp` edge cases
+* MSVC 19.52+ compilation and vector initialization issues
 * Fixed tensor slicing and made `small_buffer` safe when appending its own elements or assigning to itself.
 * Corrected SIMD saturation, sign handling, signed averages, scalar clamping, and rounding; `fmod` and `rem` preserve the sign of the dividend.
 * Fixed nested-vector and digit reversal, compile-time scatter, compound-vector setters, and postfix element updates.
