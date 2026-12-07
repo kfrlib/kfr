@@ -12,7 +12,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#if !defined(KFR_OS_APPLE)
 #include <filesystem>
+#endif
 #include <fstream>
 #include <iomanip>
 #include <limits>
@@ -421,10 +423,18 @@ inline void write_title(std::ostream& output, int width, const std::string& titl
 
 inline void close_svg(std::ostream& output) { output << "</svg>\n"; }
 
-inline std::ofstream open_file(const std::filesystem::path& path)
+#if defined(KFR_OS_APPLE)
+using output_path = std::string;
+#else
+using output_path = std::filesystem::path;
+#endif
+
+inline std::ofstream open_file(const output_path& path)
 {
+#if !defined(KFR_OS_APPLE)
     if (!path.parent_path().empty())
         std::filesystem::create_directories(path.parent_path());
+#endif
     std::ofstream output(path, std::ios::binary);
     if (!output)
         throw std::runtime_error("Unable to open SVG output file");
@@ -612,7 +622,7 @@ public:
         detail::close_svg(output);
     }
 
-    void save_svg(const std::filesystem::path& path) const
+    void save_svg(const detail::output_path& path) const
     {
         auto output = detail::open_file(path);
         write_svg(output);
@@ -982,7 +992,7 @@ public:
         detail::close_svg(output);
     }
 
-    void save_svg(const std::filesystem::path& path) const
+    void save_svg(const detail::output_path& path) const
     {
         auto output = detail::open_file(path);
         write_svg(output);
@@ -996,7 +1006,7 @@ private:
 };
 
 template <typename Samples>
-void save_plot(const std::filesystem::path& path, const std::string& title, const Samples& samples,
+void save_plot(const detail::output_path& path, const std::string& title, const Samples& samples,
                std::optional<FrequencyResponseOptions> response_options = std::nullopt, bool dots = false,
                std::size_t max_points = 8192)
 {
@@ -1196,7 +1206,7 @@ public:
         detail::close_svg(output);
     }
 
-    void save_svg(const std::filesystem::path& path) const
+    void save_svg(const detail::output_path& path) const
     {
         auto output = detail::open_file(path);
         write_svg(output);
