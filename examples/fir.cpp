@@ -130,7 +130,7 @@ int main()
     svg::save_plot("filtered_noise3.svg", "Filtered noise 3", filtered_noise3, noise_options);
 #endif
 
-    println("SVG plots have been saved to svg directory");
+    println("SVG plots have been saved to the current directory");
 
     return 0;
 }

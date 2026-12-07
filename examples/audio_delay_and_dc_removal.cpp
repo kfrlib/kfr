@@ -62,7 +62,7 @@ int main()
     constexpr std::array<std::size_t, 4> block_sizes{ 3, 1, 128, 73 };
     for (std::size_t offset = 0, block = 0; offset < input.size(); ++block)
     {
-        const std::size_t count = kfr::min(block_sizes[block % block_sizes.size()], input.size() - offset);
+        const std::size_t count = std::min(block_sizes[block % block_sizes.size()], input.size() - offset);
         const auto source       = input.slice(offset, count);
         auto destination        = output.slice(offset, count);
         processor.process_block(source, destination);

@@ -204,7 +204,7 @@ int main()
     svg::save_plot("biquad_filter_lowpass.svg", "Biquad Low pass filter (0.2, 0.9) (using iir_filter)",
                    output, response_options);
 
-    println("SVG plots have been saved to svg directory");
+    println("SVG plots have been saved to the current directory");
 
     return 0;
 }

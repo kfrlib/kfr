@@ -243,7 +243,7 @@ int main()
     svg::save_plot("butterworth_filtfilt4.svg", "4th-order Butterworth filter, lowpass, filtfilt", output,
                    filtfilt_options);
 
-    println("SVG plots have been saved to svg directory");
+    println("SVG plots have been saved to the current directory");
 
     return 0;
 }

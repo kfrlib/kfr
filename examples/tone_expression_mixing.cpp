@@ -50,7 +50,7 @@ int main()
     constexpr std::size_t block_size = 61;
     for (std::size_t offset = 0; offset < frames; offset += block_size)
     {
-        auto block = samples.slice(offset, kfr::min(block_size, frames - offset));
+        auto block = samples.slice(offset, std::min(block_size, frames - offset));
         mixer.process_block(block);
     }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../base/tensor.hpp"
 #include "../dft/reference_dft.hpp"
 #include "../dsp/units.hpp"
 #include "../math/complex_math.hpp"
@@ -1062,15 +1063,11 @@ struct SpectrogramOptions
 class Spectrogram
 {
 public:
-    Spectrogram(std::vector<std::vector<double>> values, SpectrogramOptions options = {})
+    Spectrogram(tensor<double, 2> values, SpectrogramOptions options = {})
         : values_(std::move(values)), options_(std::move(options))
     {
-        if (values_.empty() || values_.front().empty())
+        if (values_.shape()[0] == 0 || values_.shape()[1] == 0)
             throw std::invalid_argument("A spectrogram needs at least one row and one column");
-        const std::size_t columns = values_.front().size();
-        if (std::any_of(values_.begin(), values_.end(),
-                        [columns](const auto& row) { return row.size() != columns; }))
-            throw std::invalid_argument("Spectrogram rows must have the same number of columns");
         detail::validate_canvas(options_.width, options_.height);
         if (!std::isfinite(options_.x_min) || !std::isfinite(options_.x_max) ||
             options_.x_min >= options_.x_max || !std::isfinite(options_.y_min) ||
@@ -1123,17 +1120,17 @@ public:
 
         const double x0           = left;
         const double y0           = top;
-        const std::size_t columns = values_.front().size();
-        const std::size_t rows    = values_.size();
+        const std::size_t columns = values_.shape()[1];
+        const std::size_t rows    = values_.shape()[0];
 
         // Image row 0 is the top, while spectrogram row 0 is the lowest frequency
         std::vector<unsigned char> pixels(columns * rows * 3);
         for (std::size_t row = 0; row < rows; ++row)
         {
-            const std::vector<double>& source = values_[rows - 1 - row];
             for (std::size_t column = 0; column < columns; ++column)
             {
-                const double value      = std::isfinite(source[column]) ? source[column] : options_.value_min;
+                const double sample     = values_(rows - 1 - row, column);
+                const double value      = std::isfinite(sample) ? sample : options_.value_min;
                 const detail::Rgb color = detail::rgb_for(value, options_.value_min, options_.value_max);
                 unsigned char* pixel    = &pixels[(row * columns + column) * 3];
                 pixel[0]                = static_cast<unsigned char>(color.red);
@@ -1215,7 +1212,7 @@ public:
     }
 
 private:
-    std::vector<std::vector<double>> values_;
+    tensor<double, 2> values_;
     SpectrogramOptions options_;
 };
 

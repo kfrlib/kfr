@@ -86,7 +86,7 @@ int main()
     output = window_planck_taper(output.size(), 0.1);
     svg::save_plot("window_planck_taper.svg", "Planck-taper window", output, response_options, true);
 
-    println("SVG plots have been saved to svg directory");
+    println("SVG plots have been saved to the current directory");
 
     return 0;
 }

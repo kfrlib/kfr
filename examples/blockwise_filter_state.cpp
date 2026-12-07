@@ -47,7 +47,7 @@ bool compare(const kfr::univector<double>& input, const kfr::univector<double>& 
     // Slices borrow existing buffers; the processor preserves history across blocks.
     for (std::size_t offset = 0, block = 0; offset < input.size(); ++block)
     {
-        const std::size_t count = kfr::min(block_sizes[block % block_sizes.size()], input.size() - offset);
+        const std::size_t count = std::min(block_sizes[block % block_sizes.size()], input.size() - offset);
         const auto source       = input.slice(offset, count);
         auto fir_output         = block_fir.slice(offset, count);
         auto iir_output         = block_iir.slice(offset, count);

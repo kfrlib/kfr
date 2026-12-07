@@ -7,6 +7,7 @@
 #include <thread>
 
 #include <kfr/io/audiofile.hpp>
+#include <kfr/io/svg_plot.hpp>
 #include <kfr/base/generators.hpp>
 #include <kfr/base/math_expressions.hpp>
 #include <kfr/base/reduce.hpp>
@@ -22,6 +23,19 @@
 
 namespace kfr
 {
+
+TEST_CASE("spectrogram tensor layout")
+{
+    tensor<double, 2> rows{ { -10, -20, -30 }, { -40, -50, -60 } };
+    tensor<double, 2> frames(shape{ 3, 2 });
+    for (size_t frame = 0; frame < 3; ++frame)
+        frames(frame) = make_univector(std::array<double, 2>{ rows(0, frame), rows(1, frame) });
+    std::ostringstream expected, actual;
+    svg::Spectrogram(rows).write_svg(expected);
+    svg::Spectrogram(frames.transpose()).write_svg(actual);
+    CHECK(actual.str() == expected.str());
+    CHECK_THROWS_AS(svg::Spectrogram(tensor<double, 2>(shape{ 0, 2 })), std::invalid_argument);
+}
 
 #ifndef KFR_DISABLE_WAV
 TEST_CASE("readwrite_wav_file")

@@ -32,7 +32,7 @@ bool detect(double tone_hz)
         // Slices borrow the input; reuse the same detector to retain its history.
         for (std::size_t offset = 0, block = 0; offset < frames; ++block)
         {
-            const std::size_t count = kfr::min(block_sizes[block % block_sizes.size()], frames - offset);
+            const std::size_t count = std::min(block_sizes[block % block_sizes.size()], frames - offset);
             const auto source       = input.slice(offset, count);
             kfr::process(block_detector, source);
             offset += count;

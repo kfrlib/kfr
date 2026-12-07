@@ -16,7 +16,7 @@ constexpr size_t output_sr = 44100; // Output sample rate (44.1 kHz)
 constexpr size_t sweep_len = 96000 * 6; // Length of the signal (6 seconds at 96 kHz)
 constexpr size_t len       = input_sr / 10;
 
-// Saves a Hann-windowed STFT magnitude spectrogram in dB of the sweep resampled at the given quality
+// Saves a Kaiser-windowed STFT magnitude spectrogram in dB of the sweep resampled at the given quality
 void save_spectrogram(resample_quality quality, univector<fbase>& sweep, const char* filename,
                       const char* title)
 {
@@ -31,20 +31,15 @@ void save_spectrogram(resample_quality quality, univector<fbase>& sweep, const c
 
     const univector<fbase> window = window_kaiser(frame_size, 18.0);
 
-    // Rows are frequency bins, columns are time frames
-    std::vector<std::vector<double>> values(bins, std::vector<double>(frames));
+    // Store each frame contiguously, then transpose to frequency-bin rows.
+    tensor<double, 2> values(shape{ frames, bins });
     univector<fbase> frame_samples(frame_size);
-    std::vector<complex<fbase>> spectrum(bins);
+    univector<complex<fbase>> spectrum(bins);
     for (size_t frame = 0; frame < frames; ++frame)
     {
         frame_samples = signal.slice(frame * hop, frame_size) * window;
         reference_dft(spectrum.data(), frame_samples.data(), frame_size);
-
-        for (size_t bin = 0; bin < bins; ++bin)
-        {
-            const double magnitude = static_cast<double>(cabs(spectrum[bin])) / frame_size;
-            values[bin][frame]     = amp_to_dB(magnitude);
-        }
+        values(frame) = amp_to_dB(cabs(spectrum) / double(frame_size));
     }
 
     svg::SpectrogramOptions options;
@@ -53,7 +48,7 @@ void save_spectrogram(resample_quality quality, univector<fbase>& sweep, const c
     options.y_max     = static_cast<double>(output_sr) / 2.0;
     options.value_min = -160.0;
     options.value_max = 0.0;
-    svg::Spectrogram spectrogram(std::move(values), options);
+    svg::Spectrogram spectrogram(values.transpose(), options);
     spectrogram.save_svg(filename);
 }
 
@@ -116,7 +111,7 @@ int main()
     resample_and_plot(resample_quality::draft, "audio_draft_quality.svg", "spectrogram_draft_quality.svg",
                       "Draft quality resampling", impulse, delay, response_options, sweep);
 
-    println("SVG plots have been saved to svg directory");
+    println("SVG plots have been saved to the current directory");
 
     return 0;
 }
