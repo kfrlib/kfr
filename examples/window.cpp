@@ -8,6 +8,8 @@
 #include <kfr/dsp.hpp>
 #include <kfr/io.hpp>
 
+#include <string>
+
 using namespace kfr;
 
 int main()
@@ -15,72 +17,74 @@ int main()
     // Print the version of the KFR library being used
     println(library_version());
 
-    // Define options for plotting DSP data
-    const std::string options = "freqresp=True, dots=True, padwidth=1024, "
-                                "log_freq=False, horizontal=False, normalized_freq=True";
-
     // Declare a univector of type fbase with a size of 64 to hold the window function output
     univector<fbase, 64> output;
+    svg::FrequencyResponseOptions response_options;
+    response_options.fft_size             = 1024;
+    response_options.normalized_frequency = true;
+    response_options.magnitude_min        = -180.0;
+    response_options.magnitude_max        = 40.0;
 
     // Generate a Hann window function and save the plot
     output = window_hann(output.size());
-    plot_save("window_hann", output, options + ", title='Hann window'");
+    svg::save_plot("window_hann.svg", "Hann window", output, response_options, true);
 
     // Generate a Hamming window function and save the plot
     output = window_hamming(output.size());
-    plot_save("window_hamming", output, options + ", title='Hamming window'");
+    svg::save_plot("window_hamming.svg", "Hamming window", output, response_options, true);
 
     // Generate a Blackman window function and save the plot
     output = window_blackman(output.size());
-    plot_save("window_blackman", output, options + ", title='Blackman window'");
+    svg::save_plot("window_blackman.svg", "Blackman window", output, response_options, true);
 
     // Generate a Blackman-Harris window function and save the plot
     output = window_blackman_harris(output.size());
-    plot_save("window_blackman_harris", output, options + ", title='Blackman-Harris window'");
+    svg::save_plot("window_blackman_harris.svg", "Blackman-Harris window", output, response_options, true);
 
     // Generate a Gaussian window function and save the plot
     output = window_gaussian(output.size());
-    plot_save("window_gaussian", output, options + ", title='Gaussian window'");
+    svg::save_plot("window_gaussian.svg", "Gaussian window", output, response_options, true);
 
     // Generate a Triangular window function and save the plot
     output = window_triangular(output.size());
-    plot_save("window_triangular", output, options + ", title='Triangular window'");
+    svg::save_plot("window_triangular.svg", "Triangular window", output, response_options, true);
 
     // Generate a Bartlett window function and save the plot
     output = window_bartlett(output.size());
-    plot_save("window_bartlett", output, options + ", title='Bartlett window'");
+    svg::save_plot("window_bartlett.svg", "Bartlett window", output, response_options, true);
 
     // Generate a Cosine window function and save the plot
     output = window_cosine(output.size());
-    plot_save("window_cosine", output, options + ", title='Cosine window'");
+    svg::save_plot("window_cosine.svg", "Cosine window", output, response_options, true);
 
     // Generate a Cosine window function compatible with numpy and save the plot
     output = window_cosine_np(output.size());
-    plot_save("window_cosine_np", output, options + ", title='Cosine window (numpy compatible)'");
+    svg::save_plot("window_cosine_np.svg", "Cosine window (numpy compatible)", output, response_options,
+                   true);
 
     // Generate a Bartlett-Hann window function and save the plot
     output = window_bartlett_hann(output.size());
-    plot_save("window_bartlett_hann", output, options + ", title='Bartlett-Hann window'");
+    svg::save_plot("window_bartlett_hann.svg", "Bartlett-Hann window", output, response_options, true);
 
     // Generate a Bohman window function and save the plot
     output = window_bohman(output.size());
-    plot_save("window_bohman", output, options + ", title='Bohman window'");
+    svg::save_plot("window_bohman.svg", "Bohman window", output, response_options, true);
 
     // Generate a Lanczos window function and save the plot
     output = window_lanczos(output.size());
-    plot_save("window_lanczos", output, options + ", title='Lanczos window'");
+    svg::save_plot("window_lanczos.svg", "Lanczos window", output, response_options, true);
 
     // Generate a Flat top window function and save the plot
     output = window_flattop(output.size());
-    plot_save("window_flattop", output, options + ", title='Flat top window'");
+    svg::save_plot("window_flattop.svg", "Flat top window", output, response_options, true);
 
     // Generate a Kaiser window function with a beta value of 2.5 and save the plot
     output = window_kaiser(output.size(), 2.5);
-    plot_save("window_kaiser", output, options + ", title='Kaiser window'");
+    svg::save_plot("window_kaiser.svg", "Kaiser window", output, response_options, true);
 
     // Generate a Planck-taper window function with an epsilon value of 0.1 and save the plot
     output = window_planck_taper(output.size(), 0.1);
-    plot_save("window_planck_taper", output, options + ", title='Planck-taper window'");
+    svg::save_plot("window_planck_taper.svg", "Planck-taper window", output, response_options, true);
 
     println("SVG plots have been saved to svg directory");
 

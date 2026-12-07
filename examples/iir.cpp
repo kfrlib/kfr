@@ -8,6 +8,8 @@
 #include <kfr/dsp.hpp>
 #include <kfr/io.hpp>
 
+#include <string>
+
 using namespace kfr;
 
 int main()
@@ -15,11 +17,14 @@ int main()
     // Print the version of the KFR library being used
     println(library_version());
 
-    // Define options for plotting DSP data
-    const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
-
     // Define an output univector with 1024 elements
     univector<fbase, 1024> output;
+    svg::FrequencyResponseOptions response_options;
+    response_options.fft_size              = 8192;
+    response_options.logarithmic_frequency = true;
+    response_options.include_phase         = true;
+    response_options.magnitude_min         = -160.0;
+    response_options.magnitude_max         = 10.0;
 
     // --------------------------------------------------------------------------------------
     // ---------------------------- 24th-Order Bessel Lowpass Filter ------------------------
@@ -32,7 +37,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), filt);
     }
-    plot_save("bessel_lowpass24", output, options + ", title='24th-order Bessel filter, lowpass 1 kHz'");
+    svg::save_plot("bessel_lowpass24.svg", "24th-order Bessel filter, lowpass 1 kHz", output,
+                   response_options);
 
     // --------------------------------------------------------------------------------------
     // ---------------------------- 12th-Order Bessel Lowpass Filter ------------------------
@@ -45,7 +51,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), filt);
     }
-    plot_save("bessel_lowpass12", output, options + ", title='12th-order Bessel filter, lowpass 1 kHz'");
+    svg::save_plot("bessel_lowpass12.svg", "12th-order Bessel filter, lowpass 1 kHz", output,
+                   response_options);
 
     // --------------------------------------------------------------------------------------
     // ----------------------------- 6th-Order Bessel Lowpass Filter ------------------------
@@ -58,7 +65,7 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), filt);
     }
-    plot_save("bessel_lowpass6", output, options + ", title='6th-order Bessel filter, lowpass 1 kHz'");
+    svg::save_plot("bessel_lowpass6.svg", "6th-order Bessel filter, lowpass 1 kHz", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------------ 24th-Order Butterworth Lowpass Filter -----------------------
@@ -71,8 +78,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), filt);
     }
-    plot_save("butterworth_lowpass24", output,
-              options + ", title='24th-order Butterworth filter, lowpass 1 kHz'");
+    svg::save_plot("butterworth_lowpass24.svg", "24th-order Butterworth filter, lowpass 1 kHz", output,
+                   response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------------ 12th-Order Butterworth Lowpass Filter -----------------------
@@ -85,8 +92,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), filt);
     }
-    plot_save("butterworth_lowpass12", output,
-              options + ", title='12th-order Butterworth filter, lowpass 1 kHz'");
+    svg::save_plot("butterworth_lowpass12.svg", "12th-order Butterworth filter, lowpass 1 kHz", output,
+                   response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------------ 12th-Order Butterworth Highpass Filter ----------------------
@@ -103,8 +110,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), bqs);
     }
-    plot_save("butterworth_highpass12", output,
-              options + ", title='12th-order Butterworth filter, highpass 1 kHz'");
+    svg::save_plot("butterworth_highpass12.svg", "12th-order Butterworth filter, highpass 1 kHz", output,
+                   response_options);
 
     // --------------------------------------------------------------------------------------
     // ---------------------- 12th-Order Butterworth Bandpass Filter ------------------------
@@ -121,8 +128,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), bqs);
     }
-    plot_save("butterworth_bandpass12", output,
-              options + ", title='12th-order Butterworth filter, bandpass'");
+    svg::save_plot("butterworth_bandpass12.svg", "12th-order Butterworth filter, bandpass", output,
+                   response_options);
 
     // --------------------------------------------------------------------------------------
     // ---------------------- 12th-Order Butterworth Bandstop Filter ------------------------
@@ -139,8 +146,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), bqs);
     }
-    plot_save("butterworth_bandstop12", output,
-              options + ", title='12th-order Butterworth filter, bandstop'");
+    svg::save_plot("butterworth_bandstop12.svg", "12th-order Butterworth filter, bandstop", output,
+                   response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------------ 4th-Order Butterworth Bandpass Filter -----------------------
@@ -157,7 +164,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), bqs);
     }
-    plot_save("butterworth_bandpass4", output, options + ", title='4th-order Butterworth filter, bandpass'");
+    svg::save_plot("butterworth_bandpass4.svg", "4th-order Butterworth filter, bandpass", output,
+                   response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------- 8th-Order Chebyshev Type I Lowpass Filter ------------------------
@@ -174,8 +182,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), bqs);
     }
-    plot_save("chebyshev1_lowpass8", output,
-              options + ", title='8th-order Chebyshev Type I filter, lowpass'");
+    svg::save_plot("chebyshev1_lowpass8.svg", "8th-order Chebyshev Type I filter, lowpass", output,
+                   response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------- 8th-Order Chebyshev Type II Lowpass Filter -----------------------
@@ -192,8 +200,8 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), filt);
     }
-    plot_save("chebyshev2_lowpass8", output,
-              options + ", title='8th-order Chebyshev type II filter, lowpass'");
+    svg::save_plot("chebyshev2_lowpass8.svg", "8th-order Chebyshev type II filter, lowpass", output,
+                   response_options);
 
 #ifdef KFR_HAVE_ELLIPTIC
     // --------------------------------------------------------------------------------------
@@ -210,7 +218,7 @@ int main()
         // Apply the filter to a unit impulse signal to get the filter's impulse response
         output = iir(unitimpulse(), bqs);
     }
-    plot_save("elliptic_lowpass10", output, options + ", title='10th-order Elliptic filter, lowpass'");
+    svg::save_plot("elliptic_lowpass10.svg", "10th-order Elliptic filter, lowpass", output, response_options);
 #else
     println("Boost library is required to use elliptic filters");
     println("Please install Boost and rebuild KFR with Elliptic filter support");
@@ -230,8 +238,10 @@ int main()
         // Apply forward-backward filtering to a unit impulse signal to get zero-phase distortion
         filtfilt(output, to_sos<fbase>(filt));
     }
-    plot_save("butterworth_filtfilt4", output,
-              options + ", phasearg='auto', title='4th-order Butterworth filter, lowpass, filtfilt'");
+    svg::FrequencyResponseOptions filtfilt_options = response_options;
+    filtfilt_options.phase_argument_auto           = true;
+    svg::save_plot("butterworth_filtfilt4.svg", "4th-order Butterworth filter, lowpass, filtfilt", output,
+                   filtfilt_options);
 
     println("SVG plots have been saved to svg directory");
 

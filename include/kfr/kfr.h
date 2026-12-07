@@ -49,7 +49,7 @@
 
 #define KFR_NATIVE_INTRINSICS 1
 
-#if !defined KFR_DISABLE_CLANG_EXT &&                                                                            \
+#if !defined KFR_DISABLE_CLANG_EXT &&                                                                        \
     (defined KFR_COMPILER_CLANG || (defined KFR_COMPILER_GCC && !defined KFR_ARCH_X86))
 #define KFR_VEC_EXT
 #endif

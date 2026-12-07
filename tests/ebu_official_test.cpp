@@ -28,9 +28,9 @@ struct official_loudness_result
 };
 
 static official_loudness_result measure_official_file(const std::string& path, size_t expected_channels,
-                                                       size_t observe_step_packets = 0,
-                                                       size_t observe_start_packets = 0,
-                                                       size_t observe_end_packets = 0)
+                                                      size_t observe_step_packets  = 0,
+                                                      size_t observe_start_packets = 0,
+                                                      size_t observe_end_packets   = 0)
 {
     INFO(path);
     auto decoder = create_wave_decoder();
@@ -42,9 +42,10 @@ static official_loudness_result measure_official_file(const std::string& path, s
 
     constexpr std::array stereo{ speaker_type::Left, speaker_type::Right };
     constexpr std::array surround5{ speaker_type::Left, speaker_type::Right, speaker_type::Center,
-                                     speaker_type::LeftSurround, speaker_type::RightSurround };
-    constexpr std::array surround6{ speaker_type::Left, speaker_type::Right, speaker_type::Center,
-                                     speaker_type::Lfe, speaker_type::LeftSurround, speaker_type::RightSurround };
+                                    speaker_type::LeftSurround, speaker_type::RightSurround };
+    constexpr std::array surround6{ speaker_type::Left,         speaker_type::Right,
+                                    speaker_type::Center,       speaker_type::Lfe,
+                                    speaker_type::LeftSurround, speaker_type::RightSurround };
     std::span<const speaker_type> speakers = stereo;
     if (expected_channels == 5)
         speakers = surround5;
@@ -81,7 +82,8 @@ static official_loudness_result measure_official_file(const std::string& path, s
             buffered = 0;
             ++packets;
             if (observe_step_packets && packets >= observe_start_packets &&
-                (!observe_end_packets || packets <= observe_end_packets) && packets % observe_step_packets == 0)
+                (!observe_end_packets || packets <= observe_end_packets) &&
+                packets % observe_step_packets == 0)
             {
                 meter.get_values(M, S, I, low, high);
                 result.momentary_windows.push_back(M);
@@ -107,7 +109,7 @@ TEST_CASE("ebu_official_test_signals")
     const char* root = std::getenv("LOUDNESS_TEST_SIGNALS");
     if (!root || !*root)
         SKIP("Set LOUDNESS_TEST_SIGNALS to the EBU loudness test set v05 directory");
-    const auto path = [root](const std::string& name) { return std::string(root) + "/" + name; };
+    const auto path  = [root](const std::string& name) { return std::string(root) + "/" + name; };
     const auto check = [](double value, double expected, double tolerance)
     {
         INFO(as_string("measured=", value, ", expected=", expected));
@@ -120,7 +122,7 @@ TEST_CASE("ebu_official_test_signals")
         size_t channels;
         double momentary, shortterm, integrated, range;
     };
-    constexpr double na = std::numeric_limits<double>::quiet_NaN();
+    constexpr double na         = std::numeric_limits<double>::quiet_NaN();
     const expected_file files[] = {
         { "seq-3341-1-16bit.wav", 2, -23, -23, -23, na },
         { "seq-3341-2-16bit.wav", 2, -33, -33, -33, na },
@@ -140,32 +142,37 @@ TEST_CASE("ebu_official_test_signals")
     {
         INFO(file.name);
         const auto result = measure_official_file(path(file.name), file.channels);
-        if (!std::isnan(file.momentary)) check(result.momentary, file.momentary, 0.1);
-        if (!std::isnan(file.shortterm)) check(result.shortterm, file.shortterm, 0.1);
-        if (!std::isnan(file.integrated)) check(result.integrated, file.integrated, 0.1);
-        if (!std::isnan(file.range)) check(result.range, file.range, 1.0);
+        if (!std::isnan(file.momentary))
+            check(result.momentary, file.momentary, 0.1);
+        if (!std::isnan(file.shortterm))
+            check(result.shortterm, file.shortterm, 0.1);
+        if (!std::isnan(file.integrated))
+            check(result.integrated, file.integrated, 0.1);
+        if (!std::isnan(file.range))
+            check(result.range, file.range, 1.0);
     }
 
     // Check every 100 ms after the stated settling time, including the final packet.
-    for (const auto& item : { std::pair{ "seq-3341-9-24bit.wav", true },
-                              std::pair{ "seq-3341-12-24bit.wav", false } })
+    for (const auto& item :
+         { std::pair{ "seq-3341-9-24bit.wav", true }, std::pair{ "seq-3341-12-24bit.wav", false } })
     {
         INFO(item.first);
-        const auto result = measure_official_file(path(item.first), 2, 5, item.second ? 150 : 50);
+        const auto result  = measure_official_file(path(item.first), 2, 5, item.second ? 150 : 50);
         const auto& values = item.second ? result.shortterm_windows : result.momentary_windows;
         REQUIRE(!values.empty());
-        for (double value : values) check(value, -23, 0.1);
+        for (double value : values)
+            check(value, -23, 0.1);
     }
 
     for (int i = 1; i <= 20; ++i)
     {
         const auto short_name = "seq-3341-10-" + std::to_string(i) + "-24bit.wav";
-        const auto moment_name = "seq-3341-13-" + std::to_string(i) +
-                                 (i <= 2 ? "-24bit.wav" : "-24bit.wav.wav");
+        const auto moment_name =
+            "seq-3341-13-" + std::to_string(i) + (i <= 2 ? "-24bit.wav" : "-24bit.wav.wav");
         for (const auto& item : { std::pair{ short_name, true }, std::pair{ moment_name, false } })
         {
             INFO(item.first);
-            const auto result = measure_official_file(path(item.first), 2, 1);
+            const auto result  = measure_official_file(path(item.first), 2, 1);
             const auto& values = item.second ? result.shortterm_windows : result.momentary_windows;
             REQUIRE(!values.empty());
             check(*std::max_element(values.begin(), values.end()), -23, 0.1);
@@ -173,12 +180,12 @@ TEST_CASE("ebu_official_test_signals")
     }
 
     // The live-meter files contain consecutive 6 s and 0.8 s segments.
-    for (const auto& item : { std::pair{ "seq-3341-11-24bit.wav", true },
-                              std::pair{ "seq-3341-14-24bit.wav.wav", false } })
+    for (const auto& item :
+         { std::pair{ "seq-3341-11-24bit.wav", true }, std::pair{ "seq-3341-14-24bit.wav.wav", false } })
     {
         INFO(item.first);
-        const auto result = measure_official_file(path(item.first), 2, 1);
-        const auto& values = item.second ? result.shortterm_windows : result.momentary_windows;
+        const auto result            = measure_official_file(path(item.first), 2, 1);
+        const auto& values           = item.second ? result.shortterm_windows : result.momentary_windows;
         const size_t segment_packets = item.second ? 300 : 40;
         REQUIRE(values.size() >= 20 * segment_packets);
         for (size_t i = 0; i < 20; ++i)

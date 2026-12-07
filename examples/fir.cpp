@@ -13,11 +13,6 @@
 
 using namespace kfr;
 
-// Define a macro to check if Python is installed
-#ifndef PYTHON_IS_INSTALLED
-#define PYTHON_IS_INSTALLED 1
-#endif
-
 int main()
 {
     // Print the version of the KFR library being used
@@ -27,8 +22,11 @@ int main()
     // --------------------- FIR filter design (using window functions) ---------------------
     // --------------------------------------------------------------------------------------
 
-    // Define options for plotting DSP data
-    const std::string options = "phaseresp=True";
+    svg::FrequencyResponseOptions response_options;
+    response_options.include_phase       = true;
+    response_options.magnitude_min       = -160.0;
+    response_options.magnitude_max       = 10.0;
+    response_options.phase_argument_auto = true;
 
     // Define filter coefficient buffers of different sizes
     univector<fbase, 15> taps15;
@@ -45,46 +43,29 @@ int main()
 
     // Design a 15-point lowpass FIR filter with a cutoff frequency of 0.15 using Hann window
     fir_lowpass(taps15, 0.15, hann, true);
-#if PYTHON_IS_INSTALLED
-    // Plot the filter, frequency, and impulse response
-    // internally plot_save calls Python (matplotlib and numpy packages used) to save SVG files
-    plot_save("fir_lowpass_hann", taps15,
-              options + ", phasearg='auto', title='15-point lowpass FIR, Hann window'");
-#endif
+    svg::save_plot("fir_lowpass_hann.svg", "15-point lowpass FIR, Hann window", taps15, response_options);
 
     // Design a 127-point lowpass FIR filter with a cutoff frequency of 0.2 using the Kaiser window
     // The resulting coefficients are in taps127
     fir_lowpass(taps127, 0.2, kaiser, true);
-#if PYTHON_IS_INSTALLED
-    // Plot the filter, frequency, and impulse response
-    plot_save("fir_lowpass_kaiser", taps127,
-              options + ", phasearg='auto', title='127-point lowpass FIR, Kaiser window (\\alpha=3.0)'");
-#endif
+    svg::save_plot("fir_lowpass_kaiser.svg", "127-point lowpass FIR, Kaiser window (alpha=3.0)", taps127,
+                   response_options);
 
     // Design a 127-point highpass FIR filter with a cutoff frequency of 0.2 using the Kaiser window
     // The resulting coefficients are in taps127
     fir_highpass(taps127, 0.2, kaiser, true);
-#if PYTHON_IS_INSTALLED
-    // Plot the filter, frequency, and impulse response
-    plot_save("fir_highpass_kaiser", taps127,
-              options + ", phasearg='auto', title='127-point highpass FIR, Kaiser window (\\alpha=3.0)'");
-#endif
+    svg::save_plot("fir_highpass_kaiser.svg", "127-point highpass FIR, Kaiser window (alpha=3.0)", taps127,
+                   response_options);
 
     // Design a 127-point bandpass FIR filter with cutoff frequencies of 0.2 and 0.4 using the Kaiser window
     fir_bandpass(taps127, 0.2, 0.4, kaiser, true);
-#if PYTHON_IS_INSTALLED
-    // Plot the filter, frequency, and impulse response
-    plot_save("fir_bandpass_kaiser", taps127,
-              options + ", phasearg='auto', title='127-point bandpass FIR, Kaiser window (\\alpha=3.0)'");
-#endif
+    svg::save_plot("fir_bandpass_kaiser.svg", "127-point bandpass FIR, Kaiser window (alpha=3.0)", taps127,
+                   response_options);
 
     // Design a 127-point bandstop FIR filter with cutoff frequencies of 0.2 and 0.4 using the Kaiser window
     fir_bandstop(taps127, 0.2, 0.4, kaiser, true);
-#if PYTHON_IS_INSTALLED
-    // Plot the filter, frequency, and impulse response
-    plot_save("fir_bandstop_kaiser", taps127,
-              options + ", phasearg='auto', title='127-point bandstop FIR, Kaiser window (\\alpha=3.0)'");
-#endif
+    svg::save_plot("fir_bandstop_kaiser.svg", "127-point bandstop FIR, Kaiser window (alpha=3.0)", taps127,
+                   response_options);
 
     // Design an 8191-point lowpass FIR filter with a cutoff frequency of 0.15 using the Blackman-Harris
     // window
@@ -95,14 +76,12 @@ int main()
     // Shift the filter coefficients by 150 samples
     taps8191_150.slice(150) = taps8191;
 
-#if PYTHON_IS_INSTALLED
-    // Plot the filter, frequency, and impulse response
-    // phasearg is used to get the correct phase shift (offset by 150 samples)
-    plot_save(
-        "fir_lowpass_blackman", taps8191_150,
-        options +
-            ", phasearg=4095+150, title='8191-point lowpass FIR, Blackman-Harris window', padwidth=16384");
-#endif
+    // Auto phase would use the unshifted length, so the group delay is set manually
+    svg::FrequencyResponseOptions blackman_options = response_options;
+    blackman_options.phase_argument_auto           = false;
+    blackman_options.phase_argument                = 4095.0 + 150.0;
+    svg::save_plot("fir_lowpass_blackman.svg", "8191-point lowpass FIR, Blackman-Harris window", taps8191_150,
+                   blackman_options);
 
     // --------------------------------------------------------------------------------------
     // -------------------------- Using FIR filter as an expression -------------------------
@@ -114,11 +93,11 @@ int main()
     // Apply the bandstop filter designed earlier to the noise
     univector<float> filtered_noise = fir(noise, fir_params{ taps127 });
 
-#if PYTHON_IS_INSTALLED
-    // Plot the original noise and the filtered noise
-    plot_save("noise", noise, "title='Original noise', div_by_N=True");
-    plot_save("filtered_noise", filtered_noise, "title='Filtered noise', div_by_N=True");
-#endif
+    svg::FrequencyResponseOptions noise_options;
+    noise_options.fft_size             = 16384;
+    noise_options.divide_by_input_size = true;
+    svg::save_plot("noise.svg", "Original noise", noise, noise_options);
+    svg::save_plot("filtered_noise.svg", "Filtered noise", filtered_noise, noise_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------------------- FIR filter as a class --------------------------------
@@ -134,10 +113,7 @@ int main()
     univector<float> filtered_noise2;
     fir_filter.apply(filtered_noise2, noise);
 
-#if PYTHON_IS_INSTALLED
-    // Plot the results of the filtered noise
-    plot_save("filtered_noise2", filtered_noise2, "title='Filtered noise 2', div_by_N=True");
-#endif
+    svg::save_plot("filtered_noise2.svg", "Filtered noise 2", filtered_noise2, noise_options);
 
 #ifdef HAVE_DFT
     // --------------------------------------------------------------------------------------
@@ -148,13 +124,10 @@ int main()
     convolve_filter<fbase> conv_filter(taps127);
 
     // Apply the convolution filter to the noise data
-    univector<fbase> filtered_noise3;
+    univector<fbase> filtered_noise3(noise.size());
     conv_filter.apply(filtered_noise3, noise * fbase(1.0));
 
-#if PYTHON_IS_INSTALLED
-    // Plot the results, same as filtered_noise2
-    plot_save("filtered_noise3", filtered_noise3, "title='Filtered noise 3', div_by_N=True");
-#endif
+    svg::save_plot("filtered_noise3.svg", "Filtered noise 3", filtered_noise3, noise_options);
 #endif
 
     println("SVG plots have been saved to svg directory");

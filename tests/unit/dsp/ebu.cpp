@@ -307,9 +307,8 @@ TEST_CASE("ebu_integrated_gates_and_reset")
                     for (int i = 0; i < 1000; ++i)
                         integrated.push(loudness_to_energy(T(-35)));
                     // The relative gate must use block counts, not an unweighted mean of occupied bins.
-                    const T expected = energy_to_loudness((loudness_to_energy(T(-10)) +
-                                                           T(1000) * loudness_to_energy(T(-35))) /
-                                                          T(1001));
+                    const T expected = energy_to_loudness(
+                        (loudness_to_energy(T(-10)) + T(1000) * loudness_to_energy(T(-35))) / T(1001));
                     CHECK(std::abs(integrated.get() - expected) < T(0.11));
 
                     integrated.reset();
@@ -340,7 +339,8 @@ TEST_CASE("ebu_reference_stereo_tone")
 {
     // A 0.5-peak stereo 1 kHz sine at 48 kHz measures approximately -6.0 LUFS
     // with FFmpeg's EBU R128 filter; compare after the meter has settled.
-    ebu_r128<double> meter(48000, std::initializer_list<speaker_type>{ speaker_type::Left, speaker_type::Right });
+    ebu_r128<double> meter(48000,
+                           std::initializer_list<speaker_type>{ speaker_type::Left, speaker_type::Right });
     univector<double> packet(meter.packet_size());
     packet = 0.5 * sinenorm(phasor<double>(1000.0, 48000.0));
     for (int i = 0; i < 40; ++i)
@@ -507,7 +507,7 @@ TEST_CASE("ebu_silence_packets_match_zero_input")
                     ebu_r128<T> zeros_meter(48000, speakers), silence_meter(48000, speakers);
                     univector<T> tone(zeros_meter.packet_size());
                     univector<T> silence(zeros_meter.packet_size(), T(0));
-                    tone = T(0.3) * sinenorm(phasor<T>(T(1000), 48000));
+                    tone               = T(0.3) * sinenorm(phasor<T>(T(1000), 48000));
                     const auto compare = [&]
                     {
                         T a, b, c, d, e, x, y, z, u, v;
@@ -587,7 +587,7 @@ TEST_CASE("ebu_long_repeated_packets_and_reset")
     test_matrix(named("type") = ctypes_t<float, double>{},
                 [](auto type)
                 {
-                    using T = typename decltype(type)::type;
+                    using T                   = typename decltype(type)::type;
                     constexpr int sample_rate = 8000;
                     ebu_r128<T> loudness(sample_rate,
                                          std::initializer_list<speaker_type>{ speaker_type::Left });

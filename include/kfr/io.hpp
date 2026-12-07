@@ -26,7 +26,7 @@
 
 #include "io/audiofile.hpp"
 #include "io/file.hpp"
-#include "io/python_plot.hpp"
+#include "io/svg_plot.hpp"
 #include "io/tostring.hpp"
 
 namespace kfr

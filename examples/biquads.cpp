@@ -17,8 +17,8 @@ int main()
     // Print the version of the KFR library being used
     println(library_version());
 
-    // Define options for plotting DSP data
-    const std::string options = "phaseresp=True";
+    svg::FrequencyResponseOptions response_options;
+    response_options.include_phase = true;
 
     // Define a buffer for storing the filter output
     univector<fbase, 128> output;
@@ -39,7 +39,7 @@ int main()
         output = iir(unitimpulse(), iir_params{ bq });
     }
     // Save the plot of the filter responses
-    plot_save("biquad_notch", output, options + ", title='Four Biquad Notch filters'");
+    svg::save_plot("biquad_notch.svg", "Four Biquad Notch filters", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------------- Biquad Lowpass Filter Example ------------------------------
@@ -52,7 +52,7 @@ int main()
         output = iir(unitimpulse(), iir_params{ bq });
     }
     // Save the plot of the filter response
-    plot_save("biquad_lowpass", output, options + ", title='Biquad Low pass filter (0.2, 0.9)'");
+    svg::save_plot("biquad_lowpass.svg", "Biquad Low pass filter (0.2, 0.9)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------------- Biquad Highpass Filter Example -----------------------------
@@ -65,7 +65,7 @@ int main()
         output = iir(unitimpulse(), iir_params{ bq });
     }
     // Save the plot of the filter response
-    plot_save("biquad_highpass", output, options + ", title='Biquad High pass filter (0.3, 0.1)'");
+    svg::save_plot("biquad_highpass.svg", "Biquad High pass filter (0.3, 0.1)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // -------------------------- Biquad Peak Filter Example --------------------------------
@@ -79,7 +79,7 @@ int main()
         output = iir(unitimpulse(), iir_params{ bq });
     }
     // Save the plot of the filter response
-    plot_save("biquad_peak", output, options + ", title='Biquad Peak filter (0.2, 0.5, +9)'");
+    svg::save_plot("biquad_peak.svg", "Biquad Peak filter (0.2, 0.5, +9)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // -------------------------- Biquad Peak Filter Example (2) ----------------------------
@@ -93,7 +93,7 @@ int main()
         output = iir(unitimpulse(), iir_params{ bq });
     }
     // Save the plot of the filter response
-    plot_save("biquad_peak2", output, options + ", title='Biquad Peak filter (0.3, 3, -2)'");
+    svg::save_plot("biquad_peak2.svg", "Biquad Peak filter (0.3, 3, -2)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // -------------------------- Biquad Low Shelf Filter Example ---------------------------
@@ -107,7 +107,7 @@ int main()
         output = iir(unitimpulse(), iir_params{ bq });
     }
     // Save the plot of the filter response
-    plot_save("biquad_lowshelf", output, options + ", title='Biquad low shelf filter (0.3, -1)'");
+    svg::save_plot("biquad_lowshelf.svg", "Biquad low shelf filter (0.3, -1)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // -------------------------- Biquad High Shelf Filter Example --------------------------
@@ -121,7 +121,7 @@ int main()
         output = iir(unitimpulse(), iir_params{ bq });
     }
     // Save the plot of the filter response
-    plot_save("biquad_highshelf", output, options + ", title='Biquad high shelf filter (0.3, +9)'");
+    svg::save_plot("biquad_highshelf.svg", "Biquad high shelf filter (0.3, +9)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------------- Biquad Bandpass Filter Example -----------------------------
@@ -134,7 +134,7 @@ int main()
         output = iir(unitimpulse(), iir_params{ bq });
     }
     // Save the plot of the filter response
-    plot_save("biquad_bandpass", output, options + ", title='Biquad band pass (0.25, 0.2)'");
+    svg::save_plot("biquad_bandpass.svg", "Biquad band pass (0.25, 0.2)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // ----------------- Biquad Bandpass Filter Example with std::vector --------------------
@@ -149,7 +149,7 @@ int main()
         output = iir(make_univector(data), iir_params{ bq });
     }
     // Save the plot of the filter response
-    plot_save("biquad_bandpass_stdvector", output, options + ", title='Biquad band pass (0.25, 0.2)'");
+    svg::save_plot("biquad_bandpass_stdvector.svg", "Biquad band pass (0.25, 0.2)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // ------------------- Biquad Bandpass Filter Example with C array ----------------------
@@ -164,7 +164,7 @@ int main()
         output = iir(make_univector(data), iir_params{ bq });
     }
     // Save the plot of the filter response
-    plot_save("biquad_bandpass_carray", output, options + ", title='Biquad band pass (0.25, 0.2)'");
+    svg::save_plot("biquad_bandpass_carray.svg", "Biquad band pass (0.25, 0.2)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // ----------------- Custom Biquad Lowpass Filter using expression_filter ---------------
@@ -182,8 +182,8 @@ int main()
         filter.apply(output);
     }
     // Save the plot of the filter response
-    plot_save("biquad_custom_filter_lowpass", output,
-              options + ", title='Biquad Low pass filter (0.2, 0.9) (using expression_filter)'");
+    svg::save_plot("biquad_custom_filter_lowpass.svg",
+                   "Biquad Low pass filter (0.2, 0.9) (using expression_filter)", output, response_options);
 
     // --------------------------------------------------------------------------------------
     // ---------------------- Custom Biquad Lowpass Filter using iir_filter -----------------
@@ -201,8 +201,8 @@ int main()
         filter.apply(output);
     }
     // Save the plot of the filter response
-    plot_save("biquad_filter_lowpass", output,
-              options + ", title='Biquad Low pass filter (0.2, 0.9) (using iir_filter)'");
+    svg::save_plot("biquad_filter_lowpass.svg", "Biquad Low pass filter (0.2, 0.9) (using iir_filter)",
+                   output, response_options);
 
     println("SVG plots have been saved to svg directory");
 

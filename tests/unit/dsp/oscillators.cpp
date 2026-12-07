@@ -32,7 +32,7 @@ TEST_CASE("phasor")
 TEST_CASE("phasor_normalized_preserves_precision")
 {
     constexpr double step = 0.125 + 0x1p-40;
-    const auto ramp = phasor<double>(step);
+    const auto ramp       = phasor<double>(step);
     static_assert(std::is_same_v<value_type_of<decltype(ramp)>, double>);
     univector<double, 2> samples = ramp;
     CHECK(samples[1] == step);
@@ -43,7 +43,7 @@ TEST_CASE("phasor_step")
     CHECK(phasor_step<double>(0.75, 1.0, 4.0, 2) == 0.25);
     CHECK(phasor_step<double>(0.25, -1.0, 4.0, 2) == 0.75);
     CHECK(phasor_step<double>(0.25, 1.0, 4.0, 0) == 0.25);
-    const double phase = phasor_step<double>(0.125, 3.0, 16.0, 5);
+    const double phase         = phasor_step<double>(0.125, 3.0, 16.0, 5);
     univector<double, 6> whole = phasor<double>(3.0, 16.0, 0.125);
     CHECK(phase == whole[5]);
 }

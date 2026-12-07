@@ -315,7 +315,7 @@ public:
      */
     size_t skip(size_t output_size, univector_ref<const T> input)
     {
-        const itype required_input_size = input_size_for_output(output_size);
+        const itype required_input_size       = input_size_for_output(output_size);
         const univector_ref<const T> consumed = input.truncate(size_t(required_input_size));
 
         if (required_input_size >= depth)

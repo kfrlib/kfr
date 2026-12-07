@@ -247,8 +247,8 @@ void reference_dft_md(T* out, const complex<T>* in, shape<dynamic_shape> shape, 
             tmpin[i * shape.back() + j] = in[(i * last + j) * in_delta];
         // Hermitian symmetry negates the frequency index on every axis.
         index_t mirrored_row = 0;
-        index_t stride = 1;
-        index_t row = i;
+        index_t stride       = 1;
+        index_t row          = i;
         for (index_t axis = shape.dims() - 1; axis > 0; --axis)
         {
             const index_t extent = shape[axis - 1];

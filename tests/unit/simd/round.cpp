@@ -68,8 +68,10 @@ TEST_CASE("trunc handles mixed finite and nonfinite lanes")
     {
         const T inf = std::numeric_limits<T>::infinity();
         const T nan = std::numeric_limits<T>::quiet_NaN();
-        const vec<T, 8> input{ T(-0.5), T(1.75), inf, -inf, nan,
-                               std::numeric_limits<T>::max(), -std::numeric_limits<T>::max(), T(-2.75) };
+        const vec<T, 8> input{
+            T(-0.5), T(1.75), inf, -inf, nan, std::numeric_limits<T>::max(), -std::numeric_limits<T>::max(),
+            T(-2.75)
+        };
         const auto result = kfr::trunc(input);
         for (size_t i = 0; i < 8; ++i)
         {

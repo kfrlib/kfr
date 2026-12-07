@@ -95,10 +95,7 @@ class loudness_histogram
         return static_cast<size_t>((loudness + 70.0) * 100.0);
     }
 
-    static double bin_loudness(size_t index)
-    {
-        return -70.0 + static_cast<double>(index) * 0.01;
-    }
+    static double bin_loudness(size_t index) { return -70.0 + static_cast<double>(index) * 0.01; }
 
 public:
     void push(T mean_square)
@@ -118,7 +115,7 @@ public:
     {
         bins.fill(0);
         total_energy = 0;
-        total_count = 0;
+        total_count  = 0;
     }
 
     T integrated() const
@@ -126,8 +123,8 @@ public:
         if (total_count == 0)
             return -c_infinity<T>;
         const double threshold = energy_to_loudness(total_energy / static_cast<double>(total_count)) - 10.0;
-        double energy = 0;
-        uint64_t count = 0;
+        double energy          = 0;
+        uint64_t count         = 0;
         for (size_t i = bin_index(threshold); i < bins.size(); ++i)
         {
             if (bins[i] != 0)
@@ -136,7 +133,8 @@ public:
                 count += bins[i];
             }
         }
-        return count ? static_cast<T>(energy_to_loudness(energy / static_cast<double>(count))) : -c_infinity<T>;
+        return count ? static_cast<T>(energy_to_loudness(energy / static_cast<double>(count)))
+                     : -c_infinity<T>;
     }
 
     void range(T& low, T& high) const
@@ -146,24 +144,24 @@ public:
             return;
         const double threshold = energy_to_loudness(total_energy / static_cast<double>(total_count)) - 20.0;
         const size_t first_bin = bin_index(threshold);
-        uint64_t count = 0;
+        uint64_t count         = 0;
         for (size_t i = first_bin; i < bins.size(); ++i)
             count += bins[i];
         if (count == 0)
             return;
-        const uint64_t low_rank = static_cast<uint64_t>(std::round((count - 1) * 0.10));
+        const uint64_t low_rank  = static_cast<uint64_t>(std::round((count - 1) * 0.10));
         const uint64_t high_rank = static_cast<uint64_t>(std::round((count - 1) * 0.95));
-        uint64_t seen = 0;
-        bool found_low = false;
+        uint64_t seen            = 0;
+        bool found_low           = false;
         for (size_t i = first_bin; i < bins.size(); ++i)
         {
             if (!bins[i])
                 continue;
             const uint64_t end = seen + bins[i];
-            const T value = static_cast<T>(bin_loudness(i));
+            const T value      = static_cast<T>(bin_loudness(i));
             if (!found_low && low_rank < end)
             {
-                low = value;
+                low       = value;
                 found_low = true;
             }
             if (high_rank < end)
@@ -177,7 +175,7 @@ public:
 
 private:
     std::array<uint64_t, regular_bins + 1> bins{};
-    double total_energy = 0;
+    double total_energy  = 0;
     uint64_t total_count = 0;
 };
 
@@ -185,13 +183,21 @@ private:
 template <typename T>
 struct integrated_vec
 {
-    void push(T mean_square) { histogram.push(mean_square); cached = false; }
-    void reset() { histogram.reset(); cached = false; }
+    void push(T mean_square)
+    {
+        histogram.push(mean_square);
+        cached = false;
+    }
+    void reset()
+    {
+        histogram.reset();
+        cached = false;
+    }
     T get() const
     {
         if (!cached)
         {
-            value = histogram.integrated();
+            value  = histogram.integrated();
             cached = true;
         }
         return value;
@@ -199,7 +205,7 @@ struct integrated_vec
 
 private:
     loudness_histogram<T> histogram;
-    mutable T value = -c_infinity<T>;
+    mutable T value     = -c_infinity<T>;
     mutable bool cached = false;
 };
 
@@ -207,8 +213,16 @@ private:
 template <typename T>
 struct lra_vec
 {
-    void push(T mean_square) { histogram.push(mean_square); cached = false; }
-    void reset() { histogram.reset(); cached = false; }
+    void push(T mean_square)
+    {
+        histogram.push(mean_square);
+        cached = false;
+    }
+    void reset()
+    {
+        histogram.reset();
+        cached = false;
+    }
     void get(T& low, T& high) const
     {
         if (!cached)
@@ -216,7 +230,7 @@ struct lra_vec
             histogram.range(low_value, high_value);
             cached = true;
         }
-        low = low_value;
+        low  = low_value;
         high = high_value;
     }
 
@@ -239,20 +253,21 @@ template <typename T>
 KFR_INTRINSIC iir_params<T, 2> make_kfilter_params(int samplerate)
 {
     // BS.1770 K-weighting parameters, transformed to the requested sample rate.
-    const double k = std::tan(c_pi<double> * 1681.974450955533 / samplerate);
-    const double q = 0.7071752369554196;
-    const double vh = std::pow(10.0, 3.999843853973347 / 20.0);
-    const double vb = std::pow(vh, 0.4996667741545416);
+    const double k     = std::tan(c_pi<double> * 1681.974450955533 / samplerate);
+    const double q     = 0.7071752369554196;
+    const double vh    = std::pow(10.0, 3.999843853973347 / 20.0);
+    const double vb    = std::pow(vh, 0.4996667741545416);
     const double denom = 1.0 + k / q + k * k;
-    const biquad_section<T> shelf{
-        T(1), T(2 * (k * k - 1) / denom), T((1 - k / q + k * k) / denom),
-        T((vh + vb * k / q + k * k) / denom), T(2 * (k * k - vh) / denom),
-        T((vh - vb * k / q + k * k) / denom)
-    };
+    const biquad_section<T> shelf{ T(1),
+                                   T(2 * (k * k - 1) / denom),
+                                   T((1 - k / q + k * k) / denom),
+                                   T((vh + vb * k / q + k * k) / denom),
+                                   T(2 * (k * k - vh) / denom),
+                                   T((vh - vb * k / q + k * k) / denom) };
     auto highpass = biquad_highpass<T>(T(38.13547087602444 / samplerate), T(0.5003270373238773));
-    highpass.b0 = T(1);
-    highpass.b1 = T(-2);
-    highpass.b2 = T(1);
+    highpass.b0   = T(1);
+    highpass.b1   = T(-2);
+    highpass.b2   = T(1);
     const biquad_section<T> sections[] = { shelf, highpass };
     return iir_params{ sections };
 }
@@ -285,7 +300,8 @@ public:
      */
     ebu_channel(int sample_rate, speaker_type speaker, int packet_size_factor = 1, T input_gain = 1)
         : m_sample_rate(sample_rate), m_speaker(speaker), m_input_gain(input_gain),
-          m_packet_size(sample_rate / 10 / packet_size_factor), m_kfilter(make_kfilter_params<T>(sample_rate)),
+          m_packet_size(sample_rate / 10 / packet_size_factor),
+          m_kfilter(make_kfilter_params<T>(sample_rate)),
           m_short_sum_of_squares(3000 / 100 * packet_size_factor),
           m_momentary_sum_of_squares(400 / 100 * packet_size_factor), m_output_energy_gain(1.0),
           m_buffer_cursor(0), m_short_sum_of_squares_cursor(0), m_momentary_sum_of_squares_cursor(0)
@@ -309,12 +325,12 @@ public:
     /** @brief Reset the K-filter and the momentary and short-term energy histories. */
     void reset()
     {
-        m_kfilter.state = {};
+        m_kfilter.state       = {};
         m_kfilter.saved_state = {};
-        m_kfilter.block_end = 0;
+        m_kfilter.block_end   = 0;
         std::fill(m_short_sum_of_squares.begin(), m_short_sum_of_squares.end(), T(0));
         std::fill(m_momentary_sum_of_squares.begin(), m_momentary_sum_of_squares.end(), T(0));
-        m_short_sum_of_squares_cursor = 0;
+        m_short_sum_of_squares_cursor     = 0;
         m_momentary_sum_of_squares_cursor = 0;
     }
 
@@ -344,10 +360,7 @@ private:
         m_momentary_sum_of_squares.ringbuf_write(m_momentary_sum_of_squares_cursor, energy);
     }
 
-    void process_silence()
-    {
-        process_input(truncate(counter<T>(T(0), T(0)), m_packet_size));
-    }
+    void process_silence() { process_input(truncate(counter<T>(T(0), T(0)), m_packet_size)); }
 
     const int m_sample_rate;
     const speaker_type m_speaker;
@@ -510,11 +523,12 @@ private:
     template <univector_tag Tag>
     void process_packet_impl(std::span<const univector<T, Tag>> source)
     {
-        process_channels([&](ebu_channel<T>& channel, size_t ch)
-                         {
-                             KFR_ASSERT(source[ch].size() == m_packet_size);
-                             channel.process_packet(source[ch].data());
-                         });
+        process_channels(
+            [&](ebu_channel<T>& channel, size_t ch)
+            {
+                KFR_ASSERT(source[ch].size() == m_packet_size);
+                channel.process_packet(source[ch].data());
+            });
     }
 
     template <typename ProcessChannel>

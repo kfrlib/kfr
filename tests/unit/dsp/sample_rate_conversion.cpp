@@ -226,8 +226,8 @@ TEST_CASE("sample rate conversion")
 TEST_CASE("sample rate conversion push chunks")
 {
     const univector<fbase> input = sine(731, 48000, 1536);
-    auto converter           = sample_rate_converter<fbase>(resample_quality::normal, 32000, 48000);
-    auto reference_converter = sample_rate_converter<fbase>(resample_quality::normal, 32000, 48000);
+    auto converter               = sample_rate_converter<fbase>(resample_quality::normal, 32000, 48000);
+    auto reference_converter     = sample_rate_converter<fbase>(resample_quality::normal, 32000, 48000);
     univector<fbase> reference(1024);
     CHECK(reference_converter.process(reference, input) == input.size());
 
@@ -253,15 +253,16 @@ TEST_CASE("sample rate conversion push chunks")
 TEST_CASE("sample rate conversion mixed push and pull")
 {
     const univector<fbase> input = sine(731, 48000, 1536);
-    auto reference_converter = sample_rate_converter<fbase>(resample_quality::normal, 32000, 48000);
+    auto reference_converter     = sample_rate_converter<fbase>(resample_quality::normal, 32000, 48000);
     univector<fbase> reference(1024);
     REQUIRE(reference_converter.process_push(reference, input) == input.size());
 
     auto converter = sample_rate_converter<fbase>(resample_quality::normal, 32000, 48000);
     univector<fbase> output(reference.size());
-    size_t in = 0;
+    size_t in  = 0;
     size_t out = 0;
-    auto push = [&](size_t count) {
+    auto push  = [&](size_t count)
+    {
         const size_t produced = static_cast<size_t>(converter.output_size_for_input(count));
         univector<fbase> chunk(produced);
         REQUIRE(converter.process_push(chunk, input.slice(in, count)) == count);
@@ -269,7 +270,8 @@ TEST_CASE("sample rate conversion mixed push and pull")
         in += count;
         out += produced;
     };
-    auto pull = [&](size_t count) {
+    auto pull = [&](size_t count)
+    {
         const size_t consumed = static_cast<size_t>(converter.input_size_for_output(count));
         univector<fbase> chunk(count);
         REQUIRE(converter.process(chunk, input.slice(in)) == consumed);
@@ -292,7 +294,7 @@ TEST_CASE("sample rate conversion mixed push and pull")
 TEST_CASE("sample rate conversion pull with extra input")
 {
     const univector<fbase> input = sine(731, 48000, 16);
-    auto converter = sample_rate_converter<fbase>(resample_quality::normal, 48000, 32000);
+    auto converter               = sample_rate_converter<fbase>(resample_quality::normal, 48000, 32000);
     univector<fbase> output(3);
     REQUIRE(converter.input_size_for_output(3) == 2);
     CHECK(converter.process(output, input.slice(0, 3)) == 2);
@@ -301,14 +303,15 @@ TEST_CASE("sample rate conversion pull with extra input")
     univector<fbase> reference(3);
     REQUIRE(reference_converter.process(reference, input.slice(0, 2)) == 2);
     univector<fbase> next(4), reference_next(4);
-    CHECK(converter.process(next, input.slice(2)) == reference_converter.process(reference_next, input.slice(2)));
+    CHECK(converter.process(next, input.slice(2)) ==
+          reference_converter.process(reference_next, input.slice(2)));
     CHECK(absmaxof(next - reference_next) < 0.000001);
 }
 
 TEST_CASE("sample rate conversion pending output after pull")
 {
     const univector<fbase> input = sine(731, 32000, 512);
-    auto reference_converter = sample_rate_converter<fbase>(resample_quality::normal, 48000, 32000);
+    auto reference_converter     = sample_rate_converter<fbase>(resample_quality::normal, 48000, 32000);
     const size_t total = static_cast<size_t>(reference_converter.output_size_for_input(input.size()));
     univector<fbase> reference(total);
     REQUIRE(reference_converter.process_push(reference, input) == input.size());

@@ -109,8 +109,8 @@ expected<audiofile_format, audiofile_error> coreaudio_decoder::open(std::shared_
 
     m_reader = std::move(reader);
 
-    OSStatus status = AudioFileOpenWithCallbacks(this, &read_callback, nullptr, &size_callback, nullptr, 0,
-                                                  &m_audio_file);
+    OSStatus status =
+        AudioFileOpenWithCallbacks(this, &read_callback, nullptr, &size_callback, nullptr, 0, &m_audio_file);
     if (status != noErr)
     {
         close();
@@ -146,8 +146,8 @@ expected<audiofile_format, audiofile_error> coreaudio_decoder::open(std::shared_
     client_format.mBitsPerChannel   = sizeof(fbase) * 8;
 
     property_size = sizeof(client_format);
-    status        = ExtAudioFileSetProperty(m_extended_file, kExtAudioFileProperty_ClientDataFormat,
-                                     property_size, &client_format);
+    status = ExtAudioFileSetProperty(m_extended_file, kExtAudioFileProperty_ClientDataFormat, property_size,
+                                     &client_format);
     if (status != noErr)
     {
         close();
@@ -189,13 +189,15 @@ expected<size_t, audiofile_error> coreaudio_decoder::read_to(const audio_data_in
     if (output.size == 0 || output.channels != m_format->channels)
         return unexpected(audiofile_error::invalid_argument);
 
-    const size_t frames_to_read = std::min(output.size, static_cast<size_t>(std::numeric_limits<UInt32>::max()));
-    UInt32 frames_read          = static_cast<UInt32>(frames_to_read);
+    const size_t frames_to_read =
+        std::min(output.size, static_cast<size_t>(std::numeric_limits<UInt32>::max()));
+    UInt32 frames_read = static_cast<UInt32>(frames_to_read);
     AudioBufferList buffer_list{};
     buffer_list.mNumberBuffers              = 1;
     buffer_list.mBuffers[0].mNumberChannels = m_format->channels;
-    buffer_list.mBuffers[0].mDataByteSize = static_cast<UInt32>(frames_to_read * m_format->channels * sizeof(fbase));
-    buffer_list.mBuffers[0].mData         = output.data;
+    buffer_list.mBuffers[0].mDataByteSize =
+        static_cast<UInt32>(frames_to_read * m_format->channels * sizeof(fbase));
+    buffer_list.mBuffers[0].mData = output.data;
 
     const OSStatus status = ExtAudioFileRead(m_extended_file, &frames_read, &buffer_list);
     if (status != noErr)

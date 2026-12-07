@@ -661,61 +661,61 @@ static void test_samplerate_explicit_f64()
     kfr_src_delete_f64(conv);
 }
 
-#define DEFINE_TEST_SAMPLERATE_PUSH(SUFFIX, TYPE, HANDLE, TOL)                                            \
-    static void test_samplerate_push_##SUFFIX(void)                                                         \
-    {                                                                                                      \
-        TYPE input[1536], whole[1024], parts[1024];                                                        \
-        for (size_t i = 0; i < 1536; ++i)                                                                 \
-            input[i] = (TYPE)sin((double)i * 0.031);                                                       \
-        HANDLE* conv = kfr_src_create_##SUFFIX(KFR_SRC_NORMAL, 2, 3, (TYPE)1, (TYPE)0.5);                \
-        CHECK(conv != NULL, "SRC " #SUFFIX " push create: %s", kfr_last_error());                         \
-        if (!conv)                                                                                         \
-            return;                                                                                        \
-        CHECK(kfr_src_process_push_##SUFFIX(conv, whole, 1024, input, 1536) == 1536,                       \
-              "SRC " #SUFFIX " push whole: %s", kfr_last_error());                                        \
-        kfr_src_reset_##SUFFIX(conv);                                                                      \
-        size_t out = 0;                                                                                    \
-        for (size_t in = 0; in < 1536; in += 512)                                                         \
-        {                                                                                                  \
-            size_t n = (size_t)kfr_src_output_size_for_input_##SUFFIX(conv, 512);                          \
-            CHECK(kfr_src_process_push_##SUFFIX(conv, parts + out, n, input + in, 512) == 512,             \
-                  "SRC " #SUFFIX " push chunk: %s", kfr_last_error());                                    \
-            out += n;                                                                                      \
-        }                                                                                                  \
-        CHECK(out == 1024, "SRC " #SUFFIX " push output count %zu", out);                                 \
-        for (size_t i = 0; i < out && i < 1024; ++i)                                                     \
-            check_near("SRC " #SUFFIX " push chunks", i, parts[i], whole[i], TOL);                       \
-        kfr_src_reset_##SUFFIX(conv);                                                                      \
-        CHECK(kfr_src_process_push_##SUFFIX(conv, parts, 0, input, 2) == 0,                                \
-              "%s", "SRC " #SUFFIX " invalid size accepted");                                                  \
-        CHECK(kfr_last_error()[0] != '\0', "%s", "SRC " #SUFFIX " invalid size error missing");                 \
-        CHECK(kfr_src_process_push_##SUFFIX(conv, parts, 1, NULL, 2) == 0,                                 \
-              "%s", "SRC " #SUFFIX " null input accepted");                                                     \
-        CHECK(kfr_last_error()[0] != '\0', "%s", "SRC " #SUFFIX " null input error missing");                  \
-        CHECK(kfr_src_process_push_##SUFFIX(conv, NULL, 1, input, 2) == 0,                                 \
-              "%s", "SRC " #SUFFIX " null output accepted");                                                    \
-        CHECK(kfr_last_error()[0] != '\0', "%s", "SRC " #SUFFIX " null output error missing");                 \
-        CHECK(kfr_src_process_push_##SUFFIX(conv, parts, 1, input, 1) == 1,                                 \
-              "SRC " #SUFFIX " first push failed: %s", kfr_last_error());                                \
-        CHECK(kfr_last_error()[0] == '\0', "%s", "SRC " #SUFFIX " success did not clear error");       \
-        CHECK(kfr_src_process_push_##SUFFIX(conv, NULL, 0, input + 1, 1) == 1,                             \
-              "SRC " #SUFFIX " zero-output push failed: %s", kfr_last_error());                          \
-        CHECK(kfr_src_process_##SUFFIX(conv, parts + 1, 1, input + 2, 1534) == 1,                          \
-              "%s", "SRC " #SUFFIX " pull after push failed");                                           \
-        check_near("SRC " #SUFFIX " mixed output", 1, parts[1], whole[1], TOL);                         \
-        kfr_src_delete_##SUFFIX(conv);                                                                     \
-        conv = kfr_src_create_##SUFFIX(KFR_SRC_NORMAL, 3, 2, (TYPE)1, (TYPE)0.5);                       \
-        CHECK(conv != NULL, "%s", "SRC " #SUFFIX " pending output create failed");                              \
-        if (!conv)                                                                                         \
-            return;                                                                                        \
-        CHECK(kfr_src_process_##SUFFIX(conv, parts, 1, input, 1) == 1,                                     \
-              "%s", "SRC " #SUFFIX " pull before push failed");                                                \
-        CHECK(kfr_src_output_size_for_input_##SUFFIX(conv, 0) == 1,                                        \
-              "%s", "SRC " #SUFFIX " pending output count wrong");                                              \
-        CHECK(kfr_src_process_push_##SUFFIX(conv, parts + 1, 1, NULL, 0) == 0,                             \
-              "%s", "SRC " #SUFFIX " zero-input push count wrong");                                            \
-        CHECK(kfr_last_error()[0] == '\0', "SRC " #SUFFIX " zero-input push failed: %s", kfr_last_error()); \
-        kfr_src_delete_##SUFFIX(conv);                                                                     \
+#define DEFINE_TEST_SAMPLERATE_PUSH(SUFFIX, TYPE, HANDLE, TOL)                                               \
+    static void test_samplerate_push_##SUFFIX(void)                                                          \
+    {                                                                                                        \
+        TYPE input[1536], whole[1024], parts[1024];                                                          \
+        for (size_t i = 0; i < 1536; ++i)                                                                    \
+            input[i] = (TYPE)sin((double)i * 0.031);                                                         \
+        HANDLE* conv = kfr_src_create_##SUFFIX(KFR_SRC_NORMAL, 2, 3, (TYPE)1, (TYPE)0.5);                    \
+        CHECK(conv != NULL, "SRC " #SUFFIX " push create: %s", kfr_last_error());                            \
+        if (!conv)                                                                                           \
+            return;                                                                                          \
+        CHECK(kfr_src_process_push_##SUFFIX(conv, whole, 1024, input, 1536) == 1536,                         \
+              "SRC " #SUFFIX " push whole: %s", kfr_last_error());                                           \
+        kfr_src_reset_##SUFFIX(conv);                                                                        \
+        size_t out = 0;                                                                                      \
+        for (size_t in = 0; in < 1536; in += 512)                                                            \
+        {                                                                                                    \
+            size_t n = (size_t)kfr_src_output_size_for_input_##SUFFIX(conv, 512);                            \
+            CHECK(kfr_src_process_push_##SUFFIX(conv, parts + out, n, input + in, 512) == 512,               \
+                  "SRC " #SUFFIX " push chunk: %s", kfr_last_error());                                       \
+            out += n;                                                                                        \
+        }                                                                                                    \
+        CHECK(out == 1024, "SRC " #SUFFIX " push output count %zu", out);                                    \
+        for (size_t i = 0; i < out && i < 1024; ++i)                                                         \
+            check_near("SRC " #SUFFIX " push chunks", i, parts[i], whole[i], TOL);                           \
+        kfr_src_reset_##SUFFIX(conv);                                                                        \
+        CHECK(kfr_src_process_push_##SUFFIX(conv, parts, 0, input, 2) == 0, "%s",                            \
+              "SRC " #SUFFIX " invalid size accepted");                                                      \
+        CHECK(kfr_last_error()[0] != '\0', "%s", "SRC " #SUFFIX " invalid size error missing");              \
+        CHECK(kfr_src_process_push_##SUFFIX(conv, parts, 1, NULL, 2) == 0, "%s",                             \
+              "SRC " #SUFFIX " null input accepted");                                                        \
+        CHECK(kfr_last_error()[0] != '\0', "%s", "SRC " #SUFFIX " null input error missing");                \
+        CHECK(kfr_src_process_push_##SUFFIX(conv, NULL, 1, input, 2) == 0, "%s",                             \
+              "SRC " #SUFFIX " null output accepted");                                                       \
+        CHECK(kfr_last_error()[0] != '\0', "%s", "SRC " #SUFFIX " null output error missing");               \
+        CHECK(kfr_src_process_push_##SUFFIX(conv, parts, 1, input, 1) == 1,                                  \
+              "SRC " #SUFFIX " first push failed: %s", kfr_last_error());                                    \
+        CHECK(kfr_last_error()[0] == '\0', "%s", "SRC " #SUFFIX " success did not clear error");             \
+        CHECK(kfr_src_process_push_##SUFFIX(conv, NULL, 0, input + 1, 1) == 1,                               \
+              "SRC " #SUFFIX " zero-output push failed: %s", kfr_last_error());                              \
+        CHECK(kfr_src_process_##SUFFIX(conv, parts + 1, 1, input + 2, 1534) == 1, "%s",                      \
+              "SRC " #SUFFIX " pull after push failed");                                                     \
+        check_near("SRC " #SUFFIX " mixed output", 1, parts[1], whole[1], TOL);                              \
+        kfr_src_delete_##SUFFIX(conv);                                                                       \
+        conv = kfr_src_create_##SUFFIX(KFR_SRC_NORMAL, 3, 2, (TYPE)1, (TYPE)0.5);                            \
+        CHECK(conv != NULL, "%s", "SRC " #SUFFIX " pending output create failed");                           \
+        if (!conv)                                                                                           \
+            return;                                                                                          \
+        CHECK(kfr_src_process_##SUFFIX(conv, parts, 1, input, 1) == 1, "%s",                                 \
+              "SRC " #SUFFIX " pull before push failed");                                                    \
+        CHECK(kfr_src_output_size_for_input_##SUFFIX(conv, 0) == 1, "%s",                                    \
+              "SRC " #SUFFIX " pending output count wrong");                                                 \
+        CHECK(kfr_src_process_push_##SUFFIX(conv, parts + 1, 1, NULL, 0) == 0, "%s",                         \
+              "SRC " #SUFFIX " zero-input push count wrong");                                                \
+        CHECK(kfr_last_error()[0] == '\0', "SRC " #SUFFIX " zero-input push failed: %s", kfr_last_error());  \
+        kfr_src_delete_##SUFFIX(conv);                                                                       \
     }
 
 DEFINE_TEST_SAMPLERATE_PUSH(f32, kfr_f32, KFR_SRC_F32, REF_TOL_F32)

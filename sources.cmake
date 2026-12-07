@@ -75,7 +75,7 @@ set(
     ${PROJECT_SOURCE_DIR}/include/kfr/dsp/window.hpp
     ${PROJECT_SOURCE_DIR}/include/kfr/io/audiofile.hpp
     ${PROJECT_SOURCE_DIR}/include/kfr/io/file.hpp
-    ${PROJECT_SOURCE_DIR}/include/kfr/io/python_plot.hpp
+    ${PROJECT_SOURCE_DIR}/include/kfr/io/svg_plot.hpp
     ${PROJECT_SOURCE_DIR}/include/kfr/io/tostring.hpp
     ${PROJECT_SOURCE_DIR}/include/kfr/math/asin_acos.hpp
     ${PROJECT_SOURCE_DIR}/include/kfr/math/atan.hpp
@@ -297,7 +297,7 @@ set(
     KFR_IO_HDR
     ${PROJECT_SOURCE_DIR}/include/kfr/io/audiofile.hpp
     ${PROJECT_SOURCE_DIR}/include/kfr/io/file.hpp
-    ${PROJECT_SOURCE_DIR}/include/kfr/io/python_plot.hpp
+    ${PROJECT_SOURCE_DIR}/include/kfr/io/svg_plot.hpp
     ${PROJECT_SOURCE_DIR}/include/kfr/io/tostring.hpp
 )
 
@@ -351,7 +351,7 @@ set(
     KFR_IO_SRC
     ${PROJECT_SOURCE_DIR}/src/io/audiofile-impl.cpp
     ${PROJECT_SOURCE_DIR}/src/io/file.cpp
-    ${PROJECT_SOURCE_DIR}/src/io/python_plot.cpp
+    ${PROJECT_SOURCE_DIR}/src/io/stb.cpp
     ${PROJECT_SOURCE_DIR}/src/io/version.cpp
 )
 

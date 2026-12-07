@@ -333,7 +333,7 @@ univector<float, 480> sine_440 =
 |||}
 ```
 
-For block processing, `phasor_step<T>(phase, frequency, sample_rate, samples)` returns the wrapped phase of the next sample. Pass it as the initial phase of the next `phasor` block. It uses the same frequency and sample-rate units as `phasor`.
+For block processing, `phasor_step<T>(phase, frequency, sample_rate, samples)` returns the wrapped phase of the next sample. Pass it as the initial phase of the next `phasor` block. It uses the same frequency and sample-rate units as `phasor`. To change frequency between blocks, advance the phase using the previous block's frequency, then use the new frequency for the next block without resetting that phase. The phase remains continuous, although an abrupt frequency change still changes its slope abruptly.
 
 `sinenorm` uses the `fastsin` polynomial approximation. For double precision, its maximum absolute approximation error is approximately $1.12 \times 10^{-6}$, or about $-119$ dB relative to unit amplitude. Floating-point rounding may add error, particularly for large unwrapped phase values.
 

@@ -20,11 +20,21 @@
 Code
 ```c++ linenums="1"
 |||#include <kfr/dsp.hpp>
+|||#include <kfr/io/svg_plot.hpp>
 |||using namespace kfr;
+|||
+svg::FrequencyResponseOptions response_options = [] {
+    svg::FrequencyResponseOptions options;
+    options.fft_size = 8192;
+    options.logarithmic_frequency = true;
+    options.include_phase = true;
+    options.magnitude_min = -160.0;
+    options.magnitude_max = 10.0;
+    return options;
+}();
 |||
 |||TEST_CASE("dsp/examples/iir_gallery.md/24th-order Bessel lowpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 univector<fbase, 1024> output;
 
 zpk filt              = iir_lowpass(bessel(24), 1000, 48000);
@@ -33,7 +43,7 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("bessel_lowpass24", output, options + ", title='24th-order Bessel filter, lowpass 1khz'");
+svg::save_plot("bessel_lowpass24.svg", "24th-order Bessel filter, lowpass 1 kHz", output, response_options);
 ||||||||||
 |||}
 ```
@@ -48,7 +58,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/12th-order Bessel lowpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -58,7 +67,7 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("bessel_lowpass12", output, options + ", title='12th-order Bessel filter, lowpass 1khz'");
+svg::save_plot("bessel_lowpass12.svg", "12th-order Bessel filter, lowpass 1 kHz", output, response_options);
 ||||||||||
 |||}
 ```
@@ -72,7 +81,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/6th-order Bessel lowpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -82,7 +90,7 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("bessel_lowpass6", output, options + ", title='6th-order Bessel filter, lowpass 1khz'");
+svg::save_plot("bessel_lowpass6.svg", "6th-order Bessel filter, lowpass 1 kHz", output, response_options);
 ||||||||||
 |||}
 ```
@@ -96,7 +104,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/24th-order Butterworth lowpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -106,8 +113,8 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("butterworth_lowpass24", output,
-              options + ", title='24th-order Butterworth filter, lowpass 1khz'");
+svg::save_plot("butterworth_lowpass24.svg", "24th-order Butterworth filter, lowpass 1 kHz", output,
+               response_options);
 ||||||||||
 |||}
 ```
@@ -122,7 +129,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/12th-order Butterworth lowpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -132,8 +138,8 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("butterworth_lowpass12", output,
-              options + ", title='12th-order Butterworth filter, lowpass 1khz'");
+svg::save_plot("butterworth_lowpass12.svg", "12th-order Butterworth filter, lowpass 1 kHz", output,
+               response_options);
 ||||||||||
 |||}
 ```
@@ -147,7 +153,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/12th-order Butterworth highpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -157,8 +162,8 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("butterworth_highpass12", output,
-              options + ", title='12th-order Butterworth filter, highpass 1khz'");
+svg::save_plot("butterworth_highpass12.svg", "12th-order Butterworth filter, highpass 1 kHz", output,
+               response_options);
 ||||||||||
 |||}
 ```
@@ -172,7 +177,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/12th-order Butterworth bandpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -182,8 +186,8 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("butterworth_bandpass12", output,
-              options + ", title='12th-order Butterworth filter, bandpass'");
+svg::save_plot("butterworth_bandpass12.svg", "12th-order Butterworth filter, bandpass", output,
+               response_options);
 ||||||||||
 |||}
 ```
@@ -197,7 +201,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/12th-order Butterworth bandstop")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -207,8 +210,8 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("butterworth_bandstop12", output,
-              options + ", title='12th-order Butterworth filter, bandstop'");
+svg::save_plot("butterworth_bandstop12.svg", "12th-order Butterworth filter, bandstop", output,
+               response_options);
 ||||||||||
 |||}
 ```
@@ -222,7 +225,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/4th-order Butterworth bandpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -232,7 +234,8 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("butterworth_bandpass4", output, options + ", title='4th-order Butterworth filter, bandpass'");
+svg::save_plot("butterworth_bandpass4.svg", "4th-order Butterworth filter, bandpass", output,
+               response_options);
 ||||||||||
 |||}
 ```
@@ -246,7 +249,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/8th-order Chebyshev type I lowpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -256,8 +258,8 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("chebyshev1_lowpass8", output,
-              options + ", title='8th-order Chebyshev type I filter, lowpass'");
+svg::save_plot("chebyshev1_lowpass8.svg", "8th-order Chebyshev type I filter, lowpass", output,
+               response_options);
 ||||||||||
 |||}
 ```
@@ -271,7 +273,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/8th-order Chebyshev type II lowpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -281,8 +282,8 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("chebyshev2_lowpass8", output,
-              options + ", title='8th-order Chebyshev type II filter, lowpass'");
+svg::save_plot("chebyshev2_lowpass8.svg", "8th-order Chebyshev type II filter, lowpass", output,
+               response_options);
 ||||||||||
 |||}
 ```
@@ -296,7 +297,6 @@ Code
 ```c++ linenums="1"
 |||TEST_CASE("dsp/examples/iir_gallery.md/10th-order elliptic lowpass")
 |||{
-const std::string options = "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192";
 constexpr size_t maxorder = 32;
 univector<fbase, 1024> output;
 
@@ -306,8 +306,7 @@ output                = iir(unitimpulse(), bqs);
 |||CHECK(output.size() == 1024);
 |||CHECK(output[0] != fbase(0));
 ||||||||||
-plot_save("elliptic_lowpass10", output,
-              options + ", title='10th-order Elliptic filter, lowpass'");
+svg::save_plot("elliptic_lowpass10.svg", "10th-order Elliptic filter, lowpass", output, response_options);
 ||||||||||
 |||}
 ```

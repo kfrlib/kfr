@@ -29,5 +29,5 @@ target_link_libraries(ebu_loudness PRIVATE kfr kfr_io kfr_dsp kfr_audio use_arch
 
 if (KFR_ENABLE_AUDIO AND KFR_ENABLE_DFT)
     add_executable(spectrogram spectrogram.cpp)
-    target_link_libraries(spectrogram PRIVATE kfr kfr_audio kfr_dft use_arch)
+    target_link_libraries(spectrogram PRIVATE kfr kfr_io kfr_audio kfr_dft use_arch)
 endif ()

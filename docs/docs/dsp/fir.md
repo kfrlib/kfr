@@ -226,9 +226,11 @@ For a long, fixed impulse response, [[`convolve_filter<T>`:nosig]] uses FFT over
 
 ## Visualizing a response
 
-An impulse response is a convenient way to inspect a designed filter. Apply the filter to an impulse, then use [[`plot_save(const std::string &, const T &, const std::string &)`:nosig]] to create a frequency-response plot.
+An impulse response is a convenient way to inspect a designed filter. Apply the filter to an impulse, then use the C++ SVG plotting API to save a frequency-response plot.
 
 ```c++
+|||#include <kfr/dsp.hpp>
+|||#include <kfr/io/svg_plot.hpp>
 |||TEST_CASE("dsp/fir.md/visualize response")
 |||{
 univector<float, 63> taps;
@@ -240,14 +242,21 @@ univector<float, 1024> response;
 filter.apply(response, impulse);
 
 ||||||||||
-plot_save("fir_lowpass", response,
-          "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192");
+svg::FrequencyResponseOptions plot_options;
+plot_options.fft_size = 2048;
+plot_options.logarithmic_frequency = true;
+plot_options.include_phase = true;
+plot_options.magnitude_min = -160.0;
+plot_options.magnitude_max = 10.0;
+svg::Figure figure;
+figure.add_frequency_response(response, plot_options);
+figure.save_svg("../svg/fir_lowpass.svg");
 ||||||||||
 |||CHECK(response.size() == impulse.size());
 |||}
 ```
 
-`plot_save` requires the optional Python plotting dependencies; see [Plotting DSP data](../audio_io/plot.md).
+See [Plotting DSP data](../audio_io/plot.md) for the SVG plotting API.
 
 ## See also
 

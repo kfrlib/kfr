@@ -265,8 +265,7 @@ TEST_CASE("vec2d_element")
 
 TEST_CASE("vec_compound_compile_time_set")
 {
-    vec<vec<i32, 3>, 3> v{ vec<i32, 3>{ 1, 2, 3 }, vec<i32, 3>{ 4, 5, 6 },
-                            vec<i32, 3>{ 7, 8, 9 } };
+    vec<vec<i32, 3>, 3> v{ vec<i32, 3>{ 1, 2, 3 }, vec<i32, 3>{ 4, 5, 6 }, vec<i32, 3>{ 7, 8, 9 } };
 
     v.set(csize<1>, vec<i32, 3>{ 10, 11, 12 });
     CHECK_THAT(v.flatten(), DeepMatcher((vec<i32, 9>{ 1, 2, 3, 10, 11, 12, 7, 8, 9 })));

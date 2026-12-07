@@ -188,9 +188,11 @@ bandpass_filter.apply(audio_block);
 
 ## Visualizing a response
 
-Apply a design to a unit impulse to obtain its impulse response, then pass that response to [[`plot_save(const std::string &, const T &, const std::string &)`:nosig]].
+Apply a design to a unit impulse to obtain its impulse response, then pass that response to the C++ SVG plotting API.
 
 ```c++
+|||#include <kfr/dsp.hpp>
+|||#include <kfr/io/svg_plot.hpp>
 |||TEST_CASE("dsp/iir.md/visualize response")
 |||{
 const zpk design = iir_lowpass(bessel(12), 1000.0, 48000.0);
@@ -198,14 +200,21 @@ const iir_params<float> sections = to_sos<float>(design);
 
 univector<float, 1024> response = iir(unitimpulse(), sections);
 ||||||||||||
-plot_save("bessel_lowpass12", response,
-          "phaseresp=True, log_freq=True, freq_dB_lim=(-160, 10), padwidth=8192");
+svg::FrequencyResponseOptions plot_options;
+plot_options.fft_size = 2048;
+plot_options.logarithmic_frequency = true;
+plot_options.include_phase = true;
+plot_options.magnitude_min = -160.0;
+plot_options.magnitude_max = 10.0;
+svg::Figure figure;
+figure.add_frequency_response(response, plot_options);
+figure.save_svg("../svg/bessel_lowpass12.svg");
 ||||||||||||
 |||CHECK(response.size() == 1024);
 |||}
 ```
 
-`plot_save` requires the optional Python plotting dependencies; see [Plotting DSP data](../audio_io/plot.md).
+See [Plotting DSP data](../audio_io/plot.md) for the SVG plotting API.
 
 ## See also
 

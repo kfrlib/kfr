@@ -19,6 +19,7 @@
 #include <kfr/dft.hpp>
 #include <kfr/dsp/units.hpp>
 #include <kfr/dsp/window.hpp>
+#include <kfr/thirdparty/stb/stb_image_write.h>
 
 namespace
 {
@@ -43,32 +44,35 @@ static_assert(sizeof(pixel) == 3);
 
 pixel color(double magnitude)
 {
-    constexpr double floor_db = -120.0;
+    constexpr double floor_db = -160.0;
     const double db           = magnitude > 0.0 ? kfr::amp_to_dB(magnitude) : floor_db;
     const double level        = 3.0 * kfr::clamp((db - floor_db) / -floor_db, 0.0, 1.0);
     const auto component      = [](double x)
     { return static_cast<unsigned char>(kfr::round(255.0 * kfr::clamp(x, 0.0, 1.0))); };
-    // TGA stores blue, green, then red. Each successive segment adds one channel.
-    return { component(level - 2.0), component(level - 1.0), component(level) };
+    // Each successive segment adds one channel: red, then green, then blue.
+    return { component(level), component(level - 1.0), component(level - 2.0) };
 }
 
-bool write_tga(const std::filesystem::path& path, std::size_t width, std::size_t height,
+bool write_png(const std::filesystem::path& path, std::size_t width, std::size_t height,
                const std::vector<pixel>& image)
 {
-    std::array<unsigned char, 18> header{};
-    header[2]         = 2; // Uncompressed true color.
-    header[12]        = static_cast<unsigned char>(width & 0xff);
-    header[13]        = static_cast<unsigned char>(width >> 8);
-    header[14]        = static_cast<unsigned char>(height & 0xff);
-    header[15]        = static_cast<unsigned char>(height >> 8);
-    header[16]        = 24;
-    header[17]        = 0x20; // Top-left origin.
+    std::vector<unsigned char> png;
+    const int encoded = stbi_write_png_to_func(
+        [](void* context, void* data, int size)
+        {
+            auto* out         = static_cast<std::vector<unsigned char>*>(context);
+            const auto* bytes = static_cast<const unsigned char*>(data);
+            out->insert(out->end(), bytes, bytes + size);
+        },
+        &png, static_cast<int>(width), static_cast<int>(height), 3, image.data(),
+        static_cast<int>(width * 3));
+    if (encoded == 0)
+        return false;
     const auto opened = kfr::fopen_path(kfr::file_path(path.native()), kfr::open_file_mode::write_new);
     if (!opened)
         return false;
     auto* file         = *opened;
-    const bool written = std::fwrite(header.data(), 1, header.size(), file) == header.size() &&
-                         std::fwrite(image.data(), sizeof(pixel), image.size(), file) == image.size();
+    const bool written = std::fwrite(png.data(), 1, png.size(), file) == png.size();
     return std::fclose(file) == 0 && written;
 }
 
@@ -77,7 +81,7 @@ int spectrogram(const char* audio_path, std::size_t width, std::size_t height, s
 {
     const std::filesystem::path input_path(audio_path);
     auto output_path = input_path;
-    output_path.replace_extension(".tga");
+    output_path.replace_extension(".png");
     if (input_path == output_path ||
         (std::filesystem::exists(input_path) && std::filesystem::exists(output_path) &&
          std::filesystem::equivalent(input_path, output_path)))
@@ -163,7 +167,7 @@ int spectrogram(const char* audio_path, std::size_t width, std::size_t height, s
         }
     }
 
-    if (!write_tga(output_path, width, height, image))
+    if (!write_png(output_path, width, height, image))
     {
         kfr::errorln("Could not write ", output_path.string());
         return 1;

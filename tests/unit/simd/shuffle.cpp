@@ -352,14 +352,14 @@ TEST_CASE("uchar16")
     const vec<u8, 16> high_values = iota + u8(240);
     const vec<u8, 16> unsigned_min =
         apply([](u8 x, u8 y) -> u8 { return x <= y ? x : y; }, high_values, reverse(high_values));
-    CHECK_THAT(unsigned_min, DeepMatcher(vec<u8, 16>{ 240, 241, 242, 243, 244, 245, 246, 247,
-                                                      247, 246, 245, 244, 243, 242, 241, 240 }));
+    CHECK_THAT(unsigned_min, DeepMatcher(vec<u8, 16>{ 240, 241, 242, 243, 244, 245, 246, 247, 247, 246, 245,
+                                                      244, 243, 242, 241, 240 }));
 
     const vec<i8, 16> signed_values{ -128, -100, -50, -10, -1, 0, 1, 2, 3, 4, 10, 50, 100, 120, 126, 127 };
     const vec<i8, 16> signed_min =
         apply([](i8 x, i8 y) -> i8 { return x <= y ? x : y; }, signed_values, reverse(signed_values));
-    CHECK_THAT(signed_min, DeepMatcher(vec<i8, 16>{ -128, -100, -50, -10, -1, 0, 1, 2,
-                                                    2, 1, 0, -1, -10, -50, -100, -128 }));
+    CHECK_THAT(signed_min, DeepMatcher(vec<i8, 16>{ -128, -100, -50, -10, -1, 0, 1, 2, 2, 1, 0, -1, -10, -50,
+                                                    -100, -128 }));
 }
 
 #if !defined(KFR_VEC_EXT) && defined(KFR_ARCH_SSE2)

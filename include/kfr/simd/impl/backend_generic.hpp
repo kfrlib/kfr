@@ -361,8 +361,8 @@ KFR_INTRIN_MAKE(8, u16, _mm_setr_epi16)
 #define KFR_INTRIN_MAKE_BYTES(ty)                                                                            \
     KFR_INTRINSIC simd<ty, 16> simd_make(ctype_t<ty>, KFR_GEN_LIST(16, KFR_GEN_arg_def, ty)) noexcept        \
     {                                                                                                        \
-        return _mm_setr_epi16(KFR_BYTE_PAIR(0, 1), KFR_BYTE_PAIR(2, 3), KFR_BYTE_PAIR(4, 5),                  \
-                              KFR_BYTE_PAIR(6, 7), KFR_BYTE_PAIR(8, 9), KFR_BYTE_PAIR(10, 11),                \
+        return _mm_setr_epi16(KFR_BYTE_PAIR(0, 1), KFR_BYTE_PAIR(2, 3), KFR_BYTE_PAIR(4, 5),                 \
+                              KFR_BYTE_PAIR(6, 7), KFR_BYTE_PAIR(8, 9), KFR_BYTE_PAIR(10, 11),               \
                               KFR_BYTE_PAIR(12, 13), KFR_BYTE_PAIR(14, 15));                                 \
     }
 KFR_INTRIN_MAKE_BYTES(i8)
@@ -788,14 +788,18 @@ KFR_INTRIN_SHUFFLE_LINEAR_START(f32, 2, 8, 2, take_hi_sd(_mm_castps_pd(_mm256_ca
 KFR_INTRIN_SHUFFLE_LINEAR_START(f32, 2, 8, 4, _mm_cvtsd_f64(_mm_castps_pd(_mm256_extractf128_ps(x, 1))))
 KFR_INTRIN_SHUFFLE_LINEAR_START(f32, 2, 8, 6, take_hi_sd(_mm_castps_pd(_mm256_extractf128_ps(x, 1))))
 #else
-KFR_INTRIN_SHUFFLE_LINEAR(f32, 2, 8, simd<f32, 2>{ KFR_f32sse_INDEX(_mm256_castps256_ps128(x), 0),
-                                                    KFR_f32sse_INDEX(_mm256_castps256_ps128(x), 1) })
-KFR_INTRIN_SHUFFLE_LINEAR_START(f32, 2, 8, 2, simd<f32, 2>{ KFR_f32sse_INDEX(_mm256_castps256_ps128(x), 2),
-                                                             KFR_f32sse_INDEX(_mm256_castps256_ps128(x), 3) })
-KFR_INTRIN_SHUFFLE_LINEAR_START(f32, 2, 8, 4, simd<f32, 2>{ KFR_f32sse_INDEX(_mm256_extractf128_ps(x, 1), 0),
-                                                             KFR_f32sse_INDEX(_mm256_extractf128_ps(x, 1), 1) })
-KFR_INTRIN_SHUFFLE_LINEAR_START(f32, 2, 8, 6, simd<f32, 2>{ KFR_f32sse_INDEX(_mm256_extractf128_ps(x, 1), 2),
-                                                             KFR_f32sse_INDEX(_mm256_extractf128_ps(x, 1), 3) })
+KFR_INTRIN_SHUFFLE_LINEAR(f32, 2, 8,
+                          simd<f32, 2>{ KFR_f32sse_INDEX(_mm256_castps256_ps128(x), 0),
+                                        KFR_f32sse_INDEX(_mm256_castps256_ps128(x), 1) })
+KFR_INTRIN_SHUFFLE_LINEAR_START(f32, 2, 8, 2,
+                                simd<f32, 2>{ KFR_f32sse_INDEX(_mm256_castps256_ps128(x), 2),
+                                              KFR_f32sse_INDEX(_mm256_castps256_ps128(x), 3) })
+KFR_INTRIN_SHUFFLE_LINEAR_START(f32, 2, 8, 4,
+                                simd<f32, 2>{ KFR_f32sse_INDEX(_mm256_extractf128_ps(x, 1), 0),
+                                              KFR_f32sse_INDEX(_mm256_extractf128_ps(x, 1), 1) })
+KFR_INTRIN_SHUFFLE_LINEAR_START(f32, 2, 8, 6,
+                                simd<f32, 2>{ KFR_f32sse_INDEX(_mm256_extractf128_ps(x, 1), 2),
+                                              KFR_f32sse_INDEX(_mm256_extractf128_ps(x, 1), 3) })
 #endif
 
 // extend

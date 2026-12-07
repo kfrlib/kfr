@@ -684,10 +684,7 @@ public:
     void set_params(fir_params<T> params) { state = std::move(params); }
 
     /// Reset internal filter state
-    void reset() final
-    {
-        state.reset();
-    }
+    void reset() final { state.reset(); }
 
 protected:
     void process_buffer(U* dest, const U* src, size_t size) final;

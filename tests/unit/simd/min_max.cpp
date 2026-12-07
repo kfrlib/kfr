@@ -61,7 +61,7 @@ TEST_CASE("scalar apply byte lanes with a converted result")
 {
     const i32x16 x{ -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7 };
     const auto convert = [](i32 value) { return static_cast<i8>(value * 2); };
-    const auto result = apply(convert, x);
+    const auto result  = apply(convert, x);
     for (size_t i = 0; i < 16; ++i)
         CHECK(result[i] == convert(x[i]));
 }

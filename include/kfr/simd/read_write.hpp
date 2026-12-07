@@ -321,7 +321,7 @@ KFR_INTRINSIC void scatter(T* base, const vec<T, N>& value)
 {
     static_assert(1 + sizeof...(Indices) <= N, "Too many scatter indices for vector");
     size_t input_index = 0;
-    base[Index] = value[input_index++];
+    base[Index]        = value[input_index++];
     ((base[Indices] = value[input_index++]), ...);
 }
 

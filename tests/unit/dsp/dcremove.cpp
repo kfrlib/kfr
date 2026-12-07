@@ -29,9 +29,9 @@ TEST_CASE("dcremove")
     iir_state<fbase, 1> state{ dcremove_params<fbase>(10, 48000) };
     univector<fbase> streamed(withdc.size());
     auto first = streamed.slice(0, 137);
-    first = iir(withdc.slice(0, 137), std::ref(state));
-    auto rest = streamed.slice(137);
-    rest = iir(withdc.slice(137), std::ref(state));
+    first      = iir(withdc.slice(0, 137), std::ref(state));
+    auto rest  = streamed.slice(137);
+    rest       = iir(withdc.slice(137), std::ref(state));
     CHECK(absmaxof(streamed - v2) < 1e-6f);
 }
 

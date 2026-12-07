@@ -44,14 +44,6 @@ multiarchitecture runtime dispatch.
 * CMake 3.16 or newer
 * A C++20-capable compiler
 * Ninja is recommended when building KFR from source
-* Python 3.6+ and the packages in `requirements.txt` only when running the
-  plotting examples or generating filter-response graphs
-
-Install the optional Python packages from the repository root:
-
-```shell
-pip install -r requirements.txt
-```
 
 Clang is recommended for the best KFR performance. See [Clang](clang.md) for
 setup guidance.

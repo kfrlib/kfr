@@ -97,13 +97,14 @@ TEST_CASE("iir_single_section_streaming")
 
 TEST_CASE("iir dynamic cascade preserves initial response")
 {
-    const biquad_section<float> sections[] = { single_section, single_section, single_section, single_section };
+    const biquad_section<float> sections[] = { single_section, single_section, single_section,
+                                               single_section };
     const iir_params<float> dynamic_params(sections, 4);
     const iir_params<float, 4> fixed_params(sections, 4);
     univector<float, 64> expected = unitimpulse<float>();
     for (size_t section = 0; section < 4; ++section)
         scalar_apply(scalar_params, expected.data(), expected.size());
-    const univector<float, 64> fixed = iir(unitimpulse<float>(), fixed_params);
+    const univector<float, 64> fixed  = iir(unitimpulse<float>(), fixed_params);
     const univector<float, 64> actual = iir(unitimpulse<float>(), dynamic_params);
     CHECK(expected[0] != 0.f);
     CHECK(absmaxof(fixed - expected) < 1e-6f);
@@ -314,9 +315,9 @@ TEST_CASE("iir_reset")
     }
     CHECK(state.block_end == 0);
 
-    state.state.s1 = 1.f;
+    state.state.s1       = 1.f;
     state.saved_state.s2 = 2.f;
-    state.block_end = 7;
+    state.block_end      = 7;
     reset(expression);
     CHECK(state.state.s1[0] == 0.f);
     CHECK(state.saved_state.s2[0] == 0.f);
